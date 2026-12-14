@@ -2,4 +2,8 @@
 // 写作那一步写完中文标题、摘要和推荐理由后逐个查，用了就让模型只改这些地方一次（packages/backend/src/editorial/
 // analyze.ts 的 mendWording）。只列一眼就能判断的写法：拿不准的不列，否则会误改正常的词。空着就不查。
 
-export const READER_WORDING: ReadonlyArray<readonly [RegExp, string]> = [];
+export const READER_WORDING: ReadonlyArray<readonly [RegExp, string]> = [
+  [/重磅官宣|重磅发布|震撼发布|强势来袭|王炸来袭/u, "保留原有公告或发布动作，删去渲染语气的词"],
+  [/豪取大单|斩获大单|拿下大单|揽下大单/u, "保留原有采购阶段与金额口径，不评价规模，不把候选写成中标"],
+  [/全球遥遥领先|断崖式领先|颠覆行业格局/u, "去掉夸大判断，保留已说明的具体变化和来源归属"],
+];

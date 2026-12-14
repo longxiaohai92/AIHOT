@@ -1,4 +1,4 @@
-// Feed filters: the channel and category choice (a row of tabs on desktop, a sheet behind the bar's filter
+// Feed filters: the channel and category choice (a row of tabs, plus a sheet behind the bar's filter
 // button on phones), the phone bar of 精选 and 全部, and search.
 import { useEffect, useRef, useState } from "react";
 import { Form, useNavigation, useSearchParams } from "react-router";
@@ -37,7 +37,7 @@ function filterKey(category: CategoryKey | null, channel: ChannelKey): string {
   return channel === "firstParty" ? "firstParty" : (category ?? "all");
 }
 
-/** Desktop: the filter as a row of tabs beside the search field. */
+/** Category tabs scroll horizontally on narrow screens. */
 export function CategoryTabs({ base, category, channel = "all", layoutId, className = "" }: { base: string; category: CategoryKey | null; channel?: ChannelKey; layoutId: string; className?: string }) {
   const [params] = useSearchParams();
   const t = useT();

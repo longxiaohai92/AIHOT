@@ -8,6 +8,8 @@
 import "./setup.ts";
 import assert from "node:assert/strict";
 import http from "node:http";
+import { readFileSync } from "node:fs";
+import { compareGbTable } from "../scripts/check-inspection.ts";
 import { after, test } from "node:test";
 import { config } from "@aihot/backend/config";
 import { extractFromUrl, pageRules } from "@aihot/backend/content/extract";
@@ -667,4 +669,51 @@ test("single-source backend helpers agree on body fetching, Jina prefixes, X sno
     [...ANALYSIS_PURPOSES].sort(),
     ["mend_wording", "prefilter_article", "score_article", "structure_article", "structure_summarize_article", "summarize_article", "understand_article"],
   );
+});
+
+test("a mixed procurement list admits only relevant titles or summaries before fetching details", () => {
+  const filter = source({ ingestNoiseFilter: { requireAny: ["安检", "X-Ray"], keepIfMatches: ["中标"] } });
+  const url = "https://example.org/result";
+  assert.equal(noiseFiltered({ title: "日常办公用品中标公告", url }, filter), true);
+  assert.equal(noiseFiltered({ title: "轨道交通安检设备中标公告", url }, filter), false);
+  assert.equal(noiseFiltered({ title: "Procurement", excerpt: "x-ray", url }, filter), false);
+  assert.deepEqual(unsupportedConfig("web_list", { ingestNoiseFilter: { requireAny: [""] } }), ["ingestNoiseFilter.requireAny"]);
+});
+
+test("screening sources separate standard batches from notices and reject unrelated technology", () => {
+  const { sources } = JSON.parse(readFileSync(new URL("../industry/sources.json", import.meta.url), "utf8"));
+  const byId = (id: string) => sources.find((s: { id: string }) => s.id === id);
+  const batch = byId("sac-standard-notices");
+  assert.equal(batch.participation_mode, "isolated");
+  assert.equal(byId("beijing-standard-notices").participation_mode, "isolated");
+  const fixture = ["PCNoc", "PCNocHb", "PCNocDb", "other"].map(path =>
+    `<li><a href="/${path}/showMainInfo?id=1">2026年第1号</a><span>2026-02-01</span></li>`).join("");
+  const found = fromHtml(fixture, batch.config.url, batch);
+  assert.equal(found.length, 3);
+  for (const notice of found) assert.equal(notice.publishedAt?.toISOString(), "2026-01-31T16:00:00.000Z");
+  const drafts = byId("caac-screening-drafts");
+  const url = "https://www.caac.gov.cn/HDJL/YJZJ/202602/t20260201_123.html";
+  assert.equal(noiseFiltered({ url, title: "征求安检行业标准意见" }, drafts), false);
+  assert.equal(noiseFiltered({ url, title: "机场道面施工标准" }, drafts), true);
+  const papers = byId("arxiv-screening");
+  const query = new URL(papers.config.feedUrl).searchParams.get("search_query");
+  for (const term of papers.config.ingestNoiseFilter.requireAny) {
+    assert.ok(query?.includes(`all:"${term}"`));
+    assert.equal(noiseFiltered({ url, title: "A survey", excerpt: term.toUpperCase() }, papers), false);
+  }
+  assert.equal(noiseFiltered({ url, title: "X-ray image quality in hospitals" }, papers), true);
+});
+
+test("GB catalogue changes need evidence and never infer withdrawal from a missing row", () => {
+  const labels = ["标准号", "语种", "标准名称", "状态", "发布日期", "实施日期"];
+  const row = ["GB 15208.1-2026", "", "示例 1", "即将实施", "2026-08-27", "2027-09-01"];
+  const current = { code: "GB 15208.1-2026", name: "示例 1", status: "即将实施", issued: "2026-08-27", effective: "2027-09-01" } as const;
+  const baseline = [current, { ...current, code: "GB 15208.5-2026" }];
+  assert.deepEqual(compareGbTable([labels, row, [row[0], "EN", ...row.slice(2)]], baseline), { checked: 1, changes: [] });
+  assert.deepEqual(compareGbTable([labels, row], []), { checked: 1, changes: [{ current, previous: undefined }] });
+  const changed = ["GB15208.1—2026", "", "示例1", "现行", ...row.slice(4)];
+  assert.equal(compareGbTable([labels, changed], baseline).changes[0].previous, current);
+  assert.throws(() => compareGbTable([labels], []), /无可核对/);
+  assert.throws(() => compareGbTable([labels, [...row.slice(0, 5), "2027-02-29"]], []), /日期异常/);
+  assert.throws(() => compareGbTable([], []), /缺少必要列/);
 });

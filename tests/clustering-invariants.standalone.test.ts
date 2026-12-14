@@ -24,13 +24,71 @@ import {
 } from "@aihot/backend/events/graph";
 import {
   bilingualSim,
-  extractSignature,
+  extractSignature as signatureFor,
   hardConflictCheck,
-  isRollingUrl,
+  isRollingUrl as rollingFor,
   normalizedFactKey,
   safeSliceCodePoints,
   type SignatureInput,
 } from "@aihot/backend/events/signature";
+
+// Replay the cross-language clustering corpus with its own minimal vocabulary.
+// The installed inspection vocabulary is exercised separately below.
+const corpus: IndustryGroupingPack = {
+  entities: [
+    { id: "openai", pattern: /openai|chatgpt|\bgpt[- ]?[o\d]|\bsora\b|\bcodex\b|\baltman\b|奥尔?特曼|\bastra\b|\bsol\b(?![-_](?:h\d|pi|exec|bench)|\s+bench\b)/i },
+    { id: "anthropic", pattern: /anthropic|\bclaude\b|\b(?:opus|sonnet|haiku)\s*\d|\bfable\b|\bmythos\b|\bamodei\b|阿莫迪/i },
+    { id: "google", pattern: /google|deepmind|\bgemini\b|谷歌|notebooklm|\bveo\s?\d|alphafold|nano\s*banana|antigravity|\bargon\b|\bneon\b|\bcarbon\b(?=\s*(?:成本|定价|推理|发布|上线|版|模型))/i },
+    { id: "deepseek", pattern: /deepseek|深度求索/i },
+    { id: "minimax", pattern: /minimax|海螺|hailuo|稀宇科技/i },
+    { id: "zhipu", pattern: /智谱|\bglm[- ]?[3-9]|\bz\.ai\b|zhipu/i },
+    { id: "meta", pattern: /\bmeta\b|\bllama\b|扎克伯格|zuckerberg|\bmuse\b/i },
+    { id: "nvidia", pattern: /nvidia|英伟达|nemotron|blackwell|rubin|\bcuda\b|黄仁勋|jensen\s+huang/i },
+    { id: "cursor", pattern: /\bcursor\b|anysphere/i },
+    { id: "openrouter", pattern: /openrouter/i },
+    { id: "xiaomi", pattern: /小米|xiaomi|\bmimo\b/i },
+    { id: "suno", pattern: /\bsuno\b/i },
+    { id: "together-ai", pattern: /together\s*ai/i },
+    { id: "sensetime", pattern: /\bsensetime\b|商汤|sensenova/i },
+    { id: "ai2", pattern: /\bai2\b|allen\s*ai|\ballenai\b|\bolmo\b/i },
+    { id: "typesafe", pattern: /\btypesafe\b|\bjev\b/i },
+  ],
+  productFamilies: ["gpt", "claude(?:\\s+opus)?", "opus", "gemini", "deepseek(?:-?chat)?", "minimax", "mimo"],
+  familyAliases: { opus: "claude-opus", "deepseek-chat": "deepseek" },
+  hostSurfaces: [/\b(notebooklm|google\s+search)\b/gi],
+  benchmarks: [
+    { id: "code-arena", pattern: /\bcode\s*arena\b|webdev\s*arena/i },
+    { id: "design-arena", pattern: /\bdesign\s*arena\b/i },
+  ],
+  researchOrgs: ["idc", "gartner"],
+  rollingUrlPrefixes: [
+    "https://docs.deepseek.com/updates",
+    "https://docs.anthropic.com/en/release-notes",
+    "https://platform.openai.com/docs/changelog",
+  ],
+};
+const extractSignature = (input: SignatureInput, pack = corpus) => signatureFor(input, pack);
+const isRollingUrl = (url: string) => rollingFor(url, corpus);
+
+test("inspection firms retain their own identity across legal and brand names", () => {
+  for (const [title, expected] of [
+    ["杭州睿影探测科技有限公司发布公告", "rayin-detection"],
+    ["杭州睿影科技有限公司发布公告", "hikrayin"],
+    ["Hikvision 发布公告", "hikvision"],
+    ["NUCTECH 发布公告", "nuctech"],
+    ["科大讯飞股份有限公司发布公告", "iflytek"],
+    ["科大讯飞与科大讯飞（苏州）科技有限公司联合申请", "iflytek"],
+  ] as const) {
+    assert.deepEqual([...signatureFor({ id: expected, title }).entities], [expected]);
+  }
+});
+
+test("a notice naming only the Suzhou subsidiary does not identify the parent company", () => {
+  for (const company of ["科大讯飞（苏州）科技有限公司", "科大讯飞(苏州)科技有限公司", "科大讯飞 （苏州） 科技有限公司"]) {
+    assert.deepEqual([...signatureFor({ id: "subsidiary", title: company + "中标公告" }).entities], []);
+    assert.deepEqual([...signatureFor({ id: "joint", title: company + "与科大讯飞股份有限公司联合申请" }).entities], ["iflytek"]);
+  }
+});
 
 const BASE_TIME = Date.parse("2026-12-01T10:00:00Z");
 const hoursAfter = (h: number) => new Date(BASE_TIME + h * 3_600_000);
@@ -404,7 +462,7 @@ test("CG-UF yields ARI === 1.0 across 5 adversarial arrival permutations with ze
   ];
 
   const keys = items.map((x) => x.id);
-  const ref = runOfflineCgUf(permutations[0]!, getCos);
+  const ref = runOfflineCgUf(permutations[0]!, getCos, corpus);
   assert.equal(ref.partition.get("r1"), "__ROUNDUP__");
   assert.equal(ref.partition.get("a1"), ref.partition.get("a2"));
   assert.equal(ref.partition.get("a1"), ref.partition.get("a3"));
@@ -414,12 +472,12 @@ test("CG-UF yields ARI === 1.0 across 5 adversarial arrival permutations with ze
   assert.notEqual(ref.partition.get("a1"), ref.partition.get("c1"));
 
   for (let i = 1; i < permutations.length; i++) {
-    const res = runOfflineCgUf(permutations[i]!, getCos);
+    const res = runOfflineCgUf(permutations[i]!, getCos, corpus);
     assert.equal(adjustedRandIndex(ref.partition, res.partition, keys), 1, `permutation ${i} must be 100% isomorphic`);
   }
 
   // Monotonicity: prefix clusters must never split when remaining items arrive
-  const prefix = runOfflineCgUf(items.slice(0, 5), getCos);
+  const prefix = runOfflineCgUf(items.slice(0, 5), getCos, corpus);
   for (const [u, v] of [["a1", "a2"], ["b1", "b2"]] as const) {
     assert.equal(prefix.partition.get(u), prefix.partition.get(v));
     assert.equal(ref.partition.get(u), ref.partition.get(v), "existing cluster must never split");

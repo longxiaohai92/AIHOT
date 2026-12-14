@@ -109,15 +109,15 @@ test('SSR list and visited query variants return offline without another read',a
     await expect(page.getByRole('link',{name:'性能检查文章',exact:true})).toBeVisible({timeout:1500});
     await context.setOffline(false);
     await page.getByRole('button',{name:/^筛选/}).click();
-    await page.getByRole('link',{name:'模型',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible();
+    await page.getByRole('dialog').getByRole('link',{name:'发明专利',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible();
     await page.getByRole('button',{name:/^筛选/}).click();
-    await page.getByRole('link',{name:'产品',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-products',exact:true})).toBeVisible();
+    await page.getByRole('dialog').getByRole('link',{name:'产品动态',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 products',exact:true})).toBeVisible();
     await context.setOffline(true);
     await page.goBack();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible({timeout:1500});
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',origin+'/?category=ai-models');
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible({timeout:1500});
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',origin+'/?category=patents');
   }finally{await context.close();}
 });
 
@@ -207,17 +207,17 @@ test('a press on a selected link preserves visited data and the next revisit sta
   page.on('request',request=>{if(request.url().includes('.data'))requests.push(request.url());});
   try{
     await visit(page,origin+'/');
-    await page.getByRole('link',{name:'模型',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible();
-    await page.getByRole('link',{name:'模型',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
+    await page.getByRole('link',{name:'发明专利',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'发明专利',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
     await page.clock.runFor(150);
-    await page.getByRole('link',{name:'产品',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-products',exact:true})).toBeVisible();
-    await page.getByRole('link',{name:'产品',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
+    await page.getByRole('link',{name:'产品动态',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 products',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'产品动态',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
     await page.clock.runFor(150);
     const before=requests.length;
-    await page.getByRole('link',{name:'模型',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'发明专利',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible();
     assert.deepEqual(requests.slice(before),[],'neither prefetch nor navigation may evict and reload a still-valid visited page');
   }finally{await context.close();}
 });
@@ -383,4 +383,94 @@ test('deep reading returns to its anchor, including folded dates',async()=>{
     await expect.poll(readingCard).toBe(before);
     await expect(page.getByRole('button',{name:'展开10月4日',exact:true})).toBeVisible();
   }finally{await context.close();}
+});
+
+test('desktop sidebar exposes company watch and the original model tools',async()=>{
+  const context=await chrome.newContext({viewport:{width:1280,height:900}});
+  const page=await context.newPage();
+  try{
+    await visit(page,origin+'/');
+    const nav=page.getByRole('navigation',{name:'主导航'});
+    const article=page.locator('main article').first();
+    await expect(article.getByText('发明专利',{exact:true})).toBeVisible();
+    await expect(article.getByLabel('AI 评分 80 分')).toBeVisible();
+    await expect(nav.getByRole('link',{name:'Agent 接入'})).toBeHidden();
+    await nav.getByText('站点信息',{exact:true}).click();
+    await expect(nav.getByRole('link',{name:'Agent 接入'})).toBeVisible();
+    await expect(nav.getByRole('link',{name:'模型榜',exact:true})).toHaveAttribute('href','https://aihot.news/leaderboard');
+    await expect(nav.getByRole('link',{name:'重置监控',exact:true})).toHaveAttribute('href','https://aihot.news/codex-reset');
+    await nav.getByRole('link',{name:'友商追踪',exact:true}).click();
+    await expect(page).toHaveURL(origin+'/watch');
+    await expect(page.getByRole('heading',{name:'友商追踪',level:1})).toBeVisible();
+  }finally{await context.close();}
+});
+
+test('watch combines company and announcement stage and keeps the two external tools reachable',async()=>{
+  const context=await safari.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage();
+  try{
+    const entry=page.locator('main a[href="/watch"]');
+    await visit(page,origin+'/?category=patents&utm_source=newsletter');
+    await expect(entry).toHaveCount(0);
+    await expect(page.locator('main article').first().getByLabel('AI 评分 80 分')).toBeVisible();
+    await expect(page.getByRole('link',{name:'发明专利',exact:true})).toHaveAttribute('aria-current','page');
+    await visit(page,origin+'/?utm_source=newsletter&from=reader');
+    const tabs=page.getByRole('navigation',{name:'底部导航'});
+    await expect(tabs.getByRole('link',{name:'模型榜',exact:true})).toHaveAttribute('href','https://aihot.news/leaderboard');
+    await entry.click();
+    await page.getByRole('link',{name:'同方威视',exact:true}).click();
+    await page.getByRole('link',{name:'发明授权',exact:true}).click();
+    await expect(page).toHaveURL(origin+'/watch?company=nuctech&stage=grants');
+    const articles=page.locator('main article');
+    await expect(articles.first()).toBeVisible();
+    await expect(articles.first()).toContainText('发明专利');
+    await expect(articles.first().getByLabel(/^参考评分 [0-9]+ 分$/)).toBeVisible();
+    for(const text of await articles.allTextContents()){
+      assert.match(text,/同方威视/);
+      assert.match(text,/发明授权/);
+      assert.doesNotMatch(text,/候选公示|发明公开|品牌提及/);
+    }
+    await page.getByRole('link',{name:'中标成交',exact:true}).click();
+    await expect(page).toHaveURL(origin+'/watch?company=nuctech&stage=awards');
+    await expect(articles.first()).toContainText('中标结果');
+    await expect(articles.filter({hasText:'候选公示'})).toHaveCount(0);
+    await visit(page,origin+'/more');
+    await expect(page.locator('main a[href="https://aihot.news/leaderboard"]')).toBeVisible();
+    await expect(page.locator('main a[href="https://aihot.news/codex-reset"]')).toBeVisible();
+  }finally{await context.close();}
+});
+
+test('research and standards stay accessible and filter separate evidence types', async () => {
+  const context = await safari.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  try {
+    await visit(page, origin + '/');
+    await page.locator('main a[href="/research"]').click();
+    await expect(page).toHaveURL(origin + '/research');
+    await page.getByRole('tab', { name: '数据增强', exact: true }).click();
+    const rows = page.locator('main article');
+    await expect(rows.first()).toBeVisible();
+    for (const text of await rows.allTextContents()) {
+      assert.match(text, /数据增强/);
+      assert.match(text, /参考评分/);
+    }
+    await page.getByRole('tab', { name: '台式液检', exact: true }).click();
+    await expect(rows.first()).toContainText('台式液检');
+    await expect(page.getByRole('tab', { name: '数据增强' })).toHaveCount(0);
+    await visit(page, origin + '/more');
+    await page.locator('main a[href="/standards"]').click();
+    await expect(page).toHaveURL(origin + '/standards');
+    await page.getByLabel('搜索标准').fill('gb 15208.2');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'GB 15208.2-2026' }).first()).toContainText('2027-09-01');
+    await page.getByLabel('搜索标准').fill('');
+    await page.getByRole('tab', { name: /^地标/ }).click();
+    await page.getByLabel('适用地区').selectOption({ label: '湖南' });
+    await expect(rows.first()).toContainText('DB43/T');
+    await expect(rows.filter({ hasText: '北京' })).toHaveCount(0);
+    await page.getByRole('tab', { name: /^行标/ }).click();
+    await expect(page.getByLabel('适用地区')).toHaveCount(0);
+    await expect(rows.first()).toBeVisible();
+    await expect(rows.filter({ hasText: 'GA/T 2408-2026' })).toHaveCount(0);
+  } finally { await context.close(); }
 });

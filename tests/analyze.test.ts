@@ -38,8 +38,11 @@ const MARKERS = ["OUTAGE_SHORT", "OUTAGE_ARTICLE", "OUTAGE_TITLEONLY", "CLEAR", 
 const T1 = selectionThreshold({ tier: "T1" })!;
 const T2 = selectionThreshold({ tier: "T2" })!;
 const FLOOR = UNDERSTAND_FLOOR;
-// A pack class whose floor lies between the official and the media threshold: it raises the first, not the second.
-const [CLASS, CLASS_FLOOR] = Object.entries(SELECTION.classes).map(([key, c]) => [key, c.threshold] as const).find(([, t]) => t > T1 && t < T2) ?? [undefined, NaN];
+// Exercise the optional floor without imposing an uncalibrated class on real sources.
+const CLASS = "test-raised-floor";
+const CLASS_FLOOR = T1 + Math.floor((T2 - T1) / 2);
+before(() => { SELECTION.classes[CLASS] = { label: "测试类别", threshold: CLASS_FLOOR }; });
+after(() => { delete SELECTION.classes[CLASS]; });
 const scoreAnswers: Record<string, number[]> = {
   CLEAR: [T1 + 3, T1 - 1],
   EARLY_HIGH: [Math.min(100, T1 + SCORE_CRITICAL_BAND + 5), 0],
@@ -98,32 +101,32 @@ const provider = await stub(async (_hit, req) => {
   }
   if (step === "understand") {
     if (marker === "SENSITIVE") return new Reply(400, { contentFilter: [{ level: 1, role: "user" }], error: { code: "1301", message: "系统检测到输入或生成内容可能包含不安全或敏感内容" } });
-    return answer({ itemType: "model_release", authorRole: "principal", tags: ["模型发布", "开源", "Agent", "不存在的标签"], editorialJudgment: `理由 ${marker}`, titleZh: `理解标题 ${marker}`, summaryZh: `理解摘要 ${marker}。第二句补充一个关键数字。` });
+    return answer({ itemType: "invention_patent", authorRole: "principal", tags: ["发明授权", "产品发布", "集中判图", "不存在的标签"], editorialJudgment: `理由 ${marker}`, titleZh: `理解标题 ${marker}`, summaryZh: `理解摘要 ${marker}。第二句补充一个关键数字。` });
   }
   if (step === "structure") {
     if (marker === "BAD_STRUCT") return answer("invalid output");
-    return answer({ category: "ai-models", tags: ["模型发布", "推理"], subjects: ["anthropic", "unknown-co"], scope: "single", fact: { title: `事实 ${marker}`, subject: "某公司", action: "发布", object: "模型", occurredAt: null, evidence: "a lab released a model", conditions: [] } });
+    return answer({ category: "patents", tags: ["发明专利", "发明授权", "轨道交通"], subjects: ["nuctech", "unknown-co"], scope: "single", fact: { title: `事实 ${marker}`, subject: "某公司", action: "获得", object: "发明授权", occurredAt: null, evidence: "a patent was granted", conditions: [] } });
   }
   if (step === "structure_summarize") {
     if (marker === "BAD_MERGED_KEY") {
       return answer({
-        category: "ai-models", tags: ["模型发布"], subjects: [], scope: "single", fact: null,
+        category: "patents", tags: ["发明专利", "发明授权"], subjects: [], scope: "single", fact: null,
         title_zh: "漂移键名标题", summary_zh: "漂移键名摘要。",
       });
     }
     // What the backup wrote for a short post on the merged prompt (2026-12-10 replay): the post left in English.
     if (marker === "OUTAGE_SHORT") {
-      return answer({ category: "ai-products", tags: ["产品更新"], subjects: [], scope: "single", fact: null, titleZh: "邀请观看直播", summaryZh: "the debate continues! come hang with us OUTAGE_SHORT" });
+      return answer({ category: "products", tags: ["产品动态"], subjects: [], scope: "single", fact: null, titleZh: "邀请观看直播", summaryZh: "the debate continues! come hang with us OUTAGE_SHORT" });
     }
     if (marker === "BAD_MERGED_EMPTY") {
       return answer({
-        category: "ai-models", tags: ["模型发布"], subjects: [], scope: "single", fact: null,
+        category: "patents", tags: ["发明专利", "发明授权"], subjects: [], scope: "single", fact: null,
         titleZh: "   ", summaryZh: null,
       });
     }
     return answer({
-      category: "ai-models", tags: ["模型发布", "推理"], subjects: ["anthropic", "unknown-co"], scope: "single",
-      fact: { title: `事实 ${marker}`, subject: "某公司", action: "发布", object: "模型", occurredAt: null, evidence: "a lab released a model", conditions: [] },
+      category: "patents", tags: ["发明专利", "发明授权", "轨道交通"], subjects: ["nuctech", "unknown-co"], scope: "single",
+      fact: { title: `事实 ${marker}`, subject: "某公司", action: "获得", object: "发明授权", occurredAt: null, evidence: "a patent was granted", conditions: [] },
       titleZh: `合并摘要标题 ${marker}`,
       summaryZh: `合并摘要 ${marker}。第二句补充影响。`,
     });
@@ -149,10 +152,10 @@ after(async () => {
 });
 
 // The tag keeps each material unique: identical input would reuse an earlier run's paid answers.
-const LONG = "a lab released a model with a benchmark table and pricing details. ".repeat(8);
+const LONG = "a patent was granted for a rail inspection platform on Tuesday. ".repeat(8);
 const article = async (marker: string, extra: Record<string, unknown> = {}) =>
   (await upsertMaterial({
-    sourceId: SOURCE, url: `https://example.com/${marker}-${T}`, title: `${marker} model release ${T}`, bodyText: `${marker}: ${LONG} (${T})`,
+    sourceId: SOURCE, url: `https://example.com/${marker}-${T}`, title: `${marker} patent grant ${T}`, bodyText: `${marker}: ${LONG} (${T})`,
     bodyStatus: "ok", via: "fetch", publishedAt: new Date("2026-09-28T01:02:03Z"), ...extra,
   } as never)).articleId;
 const calls = (marker: string) => requests.filter((r) => r.marker === marker).map((r) => r.step);
@@ -167,15 +170,15 @@ test("a selected item: prefilter, two scores, the content understanding and the 
   assert.deepEqual([res!.output!.selected, res!.output!.score], [true, T1 + 1], `${T1 + 3} + ${T1 - 1} >= 2 × ${T1}; the mean is shown`);
   assert.deepEqual(calls("CLEAR").sort(), ["prefilter", "score", "score", "structure", "understand"]);
   const r = await row(id);
-  assert.deepEqual([r.title_zh, r.reason_zh, r.category, r.receipt_ids.length], ["理解标题 CLEAR", "理由 CLEAR", "ai-models", 5]);
+  assert.deepEqual([r.title_zh, r.reason_zh, r.category, r.receipt_ids.length], ["理解标题 CLEAR", "理由 CLEAR", "patents", 5]);
   // Failure case: the writer's independent labels contradict the structural category.
-  assert.deepEqual(r.tags, ["模型发布", "推理", "Anthropic"], "category and tags come from the same structural judgement, plus the verified subject tag");
-  assert.deepEqual(r.subjects, ["anthropic"]);
-  assert.deepEqual([r.output.writer, r.output.itemType, r.output.prefilter.label, r.output.fact.title], ["understand", "model_release", "PASS", "事实 CLEAR"]);
+  assert.deepEqual(r.tags, ["发明专利", "发明授权", "轨道交通", "同方威视"], "category and tags come from the same structural judgement, plus the verified subject tag");
+  assert.deepEqual(r.subjects, ["nuctech"]);
+  assert.deepEqual([r.output.writer, r.output.itemType, r.output.prefilter.label, r.output.fact.title], ["understand", "invention_patent", "PASS", "事实 CLEAR"]);
   assert.equal(r.output.scope, "single");
-  assert.equal(r.output.fact.evidence, "a lab released a model");
+  assert.equal(r.output.fact.evidence, "a patent was granted");
   const score = requests.find((q) => q.marker === "CLEAR" && q.step === "score")!;
-  assert.match(score.user, /【标题】\nCLEAR model release/, "the score reads the original title, before any writing");
+  assert.match(score.user, /【标题】\nCLEAR patent grant/, "the score reads the original title, before any writing");
 });
 
 test("a word the site keeps from readers goes back once to be changed; copy without one is not sent", async () => {
@@ -188,7 +191,7 @@ test("a word the site keeps from readers goes back once to be changed; copy with
     const r = await row(id);
     assert.deepEqual([r.title_zh, r.reason_zh], ["标题里换了说法 WORDY", "理由里换了说法 WORDY"], "the mended copy is stored");
     const sent = requests.find((q) => q.marker === "WORDY" && q.step === "wording")!;
-    assert.ok(sent.user.includes("标题用了“禁用词”") && sent.user.includes("推荐理由用了“禁用词”"), "each use named");
+    assert.ok(sent.user.includes("标题用了“禁用词”") && sent.user.includes("研发建议用了“禁用词”"), "each use named");
     assert.ok(!requests.some((q) => q.step === "wording" && q.marker !== "WORDY"), "the other items' copy uses none");
   } finally {
     (READER_WORDING as Array<readonly [RegExp, string]>).pop();
@@ -227,7 +230,7 @@ test("structure retains head and tail grounded conditions, rejects omitted middl
     { text: "无限免费", quote: "Unlimited free access for everyone." },
     { text: "被省略的中段句子", quote: "This middle detail was omitted." },
   ] };
-  const base = { category: "ai-models", tags: [], subjects: [], fact: frame };
+  const base = { category: "patents", tags: [], subjects: [], fact: frame };
   const out = normalizeStructure(StructureSchema.parse(base), input);
   const material = buildMaterial(input);
   assert.ok(material.includes("Preview is free for Pro users until October 10."), "opening head condition reaches the model");
@@ -262,7 +265,7 @@ test("unselected items skip understand_article, merge structure+summary on a sha
   const nearRow = await row(nearId);
   assert.equal(nearRow.receipt_ids.length, 4, "merged receipt is recorded once, not duplicated");
   assert.equal(nearRow.output.writer, "summarize");
-  assert.deepEqual(nearRow.tags, ["模型发布", "推理", "Anthropic"], "merged call still produces grounded structure tags");
+  assert.deepEqual(nearRow.tags, ["发明专利", "发明授权", "轨道交通", "同方威视"], "merged call still produces grounded structure tags");
 
   // Out-of-band clearly low score: early-stops after 1 score call + 1 merged structure_summarize call (3 receipts total).
   const earlyLowId = await article("EARLY_LOW");
@@ -323,7 +326,7 @@ test("in a DeepSeek outage the backup's merged answer keeps its structure; a sho
     assert.deepEqual([post!.output!.selected, post!.output!.titleZh, post!.output!.summaryZh], [false, "翻译标题 OUTAGE_SHORT", "翻译摘要 OUTAGE_SHORT。第二句补充影响。"]);
     assert.deepEqual(calls("OUTAGE_SHORT").sort(), ["prefilter", "score", "structure_summarize", "structure_summarize", "summarize"], "the rewrite goes to the backup, not the failing primary again");
     const r = await row(postId);
-    assert.deepEqual([r.category, r.receipt_ids.length], ["ai-products", 4], "the backup's structure stays, with the short-post copy's receipt beside it");
+    assert.deepEqual([r.category, r.receipt_ids.length], ["products", 4], "the backup's structure stays, with the short-post copy's receipt beside it");
     const summarize = requests.find((q) => q.marker === "OUTAGE_SHORT" && q.step === "summarize")!;
     assert.equal(summarize.user, buildShortTweetPrompt(translateInputOf((await loadAnalyzeInput(postId))!)), "the short-post prompt, not the article one");
 
@@ -394,19 +397,19 @@ test("a short post in Chinese is its own copy; a content-filter refusal is trans
 });
 
 test("guards: a company the input does not name is not written in; long summaries are cut at sentences", () => {
-  const input = { title: "某实验室发布新模型", text: "某实验室发布了一个新模型，参数规模和价格都有说明。", sourceKind: "rss" };
-  const guarded = enforceIdentity(input, { titleZh: "OpenAI 发布新模型", summaryZh: "某实验室发布新模型。" });
-  assert.deepEqual([guarded.titleZh, guarded.summaryZh, guarded.identityGuard.outcome], ["某实验室发布新模型", "某实验室发布新模型。", "fallback"]);
+  const input = { title: "某公司发布安检设备", text: "某公司公布了新一代安检设备的型号和价格。", sourceKind: "rss" };
+  const guarded = enforceIdentity(input, { titleZh: "同方威视发布安检设备", summaryZh: "某公司发布安检设备。" });
+  assert.deepEqual([guarded.titleZh, guarded.summaryZh, guarded.identityGuard.outcome], ["某公司发布安检设备", "某公司发布安检设备。", "fallback"]);
   // The identity lexicon: a Chinese rendering of a company the input names in English is no invention.
-  const alibaba = { title: "Alibaba ships a new coding model", text: "Alibaba released a coding model with pricing details.", sourceKind: "rss" };
-  assert.equal(enforceIdentity(alibaba, { titleZh: "阿里巴巴发布编程模型", summaryZh: "阿里巴巴发布了编程模型并公布价格。" }).identityGuard.outcome, "pass");
+  const vendor = { title: "NUCTECH launches a new scanner", text: "NUCTECH announced a scanner and its price.", sourceKind: "rss" };
+  assert.equal(enforceIdentity(vendor, { titleZh: "同方威视发布安检设备", summaryZh: "同方威视公布了新设备的价格。" }).identityGuard.outcome, "pass");
   const long = "第一句交代了谁做了什么以及关键结果，这一句本身已经足够说明核心事件的来龙去脉。".repeat(3) + "第二句补充数字。".repeat(20);
   assert.ok(compactAnswerFirstSummary(long).length <= 190);
   // A short first sentence and a long second one: the card once ended "…可连接 Google Ads 和 Meta 账号在 Google。".
   const lovable = "Lovable 推出增长工具，在原有建应用聊天窗口中提供增长计划、广告投放和 SEO 能力。用户设定目标后，Lovable 依据应用上下文生成可执行计划；可连接 Google Ads 和 Meta 账号在 Google、YouTube、Facebook、Instagram 投放广告，广告上线前需用户审批，计费直接走 Google Ads 和 Meta 账号，Lovable 不加收服务费；SEO 方面覆盖索引基础、内置 Semrush 关键词机会分析和站外社区推广建议。功能现已在 Free、Pro 和 Business 计划可用。";
   assert.equal(compactAnswerFirstSummary(lovable), "Lovable 推出增长工具，在原有建应用聊天窗口中提供增长计划、广告投放和 SEO 能力。", "whole sentences, never half of one");
   // Only a first sentence longer than the limit is cut, at a clause, never inside an enumeration.
-  const runOn = "某实验室发布新模型，支持" + "甲乙丙、".repeat(39) + "甲乙丙，" + "补充说明".repeat(20) + "。";
+  const runOn = "某公司发布安检设备，支持" + "甲乙丙、".repeat(39) + "甲乙丙，" + "补充说明".repeat(20) + "。";
   const head = compactAnswerFirstSummary(runOn).slice(0, -1);
   assert.ok(runOn.startsWith(head) && "，；".includes(runOn[head.length]!), head);
   assert.deepEqual(parseTranslateOutput("title_zh: 标题\nsummary_zh: 第一句。\n第二句。"), { titleZh: "标题", summaryZh: "第一句。\n第二句。", bodyZh: "" });
@@ -414,7 +417,7 @@ test("guards: a company the input does not name is not written in; long summarie
 });
 
 test("a source class raises its tier's threshold to the class floor and never lowers one", () => {
-  assert.ok(CLASS && CLASS_FLOOR - 1 >= T1, "the cases need a pack class whose floor lies above the official threshold and below the media one");
+  assert.ok(CLASS_FLOOR > T1 && CLASS_FLOOR < T2, "the cases need a pack class whose floor lies above the official threshold and below the media one");
   assert.equal(selectionThreshold({ tier: "T1", selectionClass: null }), T1);
   assert.equal(selectionThreshold({ tier: "T1", selectionClass: CLASS }), CLASS_FLOOR);
   assert.equal(selectionThreshold({ tier: "T2", selectionClass: CLASS }), T2, "a media source keeps its own, higher threshold");
@@ -447,15 +450,15 @@ test("after the admin gives a source a class, analysing again reuses paid scores
   assert.equal(calls("CLASS_RAISE_BAND").filter((s) => s === "score").length, 2, "reused vote-1 receipt and fetched only vote-2 under the higher class threshold");
   assert.equal(r2!.output!.selected, true);
 
-  const created = await createSource({ id: `test-classed-new-${T}`, name: "Created with a class", kind: "rss", config: { feedUrl: `https://example.com/feed-${T}.xml` }, tier: "T1", selection_class: CLASS, owner_entity_id: "qwen" }, "test");
+  const created = await createSource({ id: `test-classed-new-${T}`, name: "Created with a class", kind: "rss", config: { feedUrl: `https://example.com/feed-${T}.xml` }, tier: "T1", selection_class: CLASS, owner_entity_id: "hikvision" }, "test");
   assert.equal(created.created && created.source.selection_class, CLASS, "a new source can start with a class");
-  assert.equal(created.created && created.source.owner_entity_id, "qwen", "a new source can start with its owner entity");
+  assert.equal(created.created && created.source.owner_entity_id, "hikvision", "a new source can start with its owner entity");
   await assert.rejects(updateSource(CLASSED_SOURCE, { patch: { owner_entity_id: "   " }, version: await version() }, "test"), "blank owner entity is rejected");
 });
 
 test("analysing the same revision again reuses every paid answer", async () => {
   scoreAnswers.CLEAR = [T1 + 2, T1];
-  const id = await article("CLEAR", { url: `https://example.com/CLEAR-again-${T}`, title: `CLEAR model release again ${T}` });
+  const id = await article("CLEAR", { url: `https://example.com/CLEAR-again-${T}`, title: `CLEAR patent grant again ${T}` });
   const first = await analyzeArticle(id);
   assert.equal(first!.reused, false);
   const hits = provider.hits();
@@ -488,10 +491,10 @@ const shutdownProvider = await stub(async (_hit, request) => {
   }
   if (step === "structure" && count === 1) { active.structureAsked.open(); await active.structureAnswer.promise; }
   if (step === "understand" && active.writingAnswer) { active.writingAsked!.open(); await active.writingAnswer.promise; }
-  const content = step === "prefilter" ? { label: "PASS", reason: "AI model release" }
+  const content = step === "prefilter" ? { label: "PASS", reason: "Patent grant" }
     : step === "score" ? { attentionScore: SELECTING_SCORE }
-      : step === "structure" ? { category: "ai-models", tags: ["模型发布"], subjects: [], fact: { title: "新模型发布" } }
-        : { itemType: "model_release", authorRole: "principal", tags: ["模型发布"], editorialJudgment: "模型有明确的能力提升", titleZh: `新模型发布 ${T}`, summaryZh: "模型发布并提供了评测和价格。" };
+      : step === "structure" ? { category: "patents", tags: ["发明专利", "发明授权"], subjects: [], fact: { title: "新发明获授权" } }
+        : { itemType: "invention_patent", authorRole: "principal", tags: ["发明授权"], editorialJudgment: "可核对授权公告及权利人", titleZh: `新发明获授权 ${T}`, summaryZh: "发明授权公告列出了权利人。" };
   return { id: `stub-${active.calls.length}`, choices: [{ message: { content: JSON.stringify(content) } }], usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 } };
 });
 const children = new Set<ReturnType<typeof spawn>>();
@@ -544,8 +547,8 @@ test("SIGTERM during the final paid writing call still commits the complete anal
   const queue = `test.analyze-stop-${T}-final`;
   const boss = await getBoss();
   await boss.createQueue(queue, { policy: "short", retryLimit: 4, retryDelay: 1, expireInSeconds: 120 });
-  const { articleId } = await upsertMaterial({ sourceId: SHUTDOWN_SOURCE, url: `https://example.org/analyze-stop-${T}/final`, title: `Final model release ${T}`,
-    bodyText: `A lab released a new AI model with benchmarks and prices. ${T} ` + "The release explains model capabilities and evaluation results. ".repeat(10),
+  const { articleId } = await upsertMaterial({ sourceId: SHUTDOWN_SOURCE, url: `https://example.org/analyze-stop-${T}/final`, title: `Final grant notice ${T}`,
+    bodyText: `A patent was granted for a new screening platform. ${T} ` + "The grant notice names the patent holder and the grant date. ".repeat(10),
     bodyStatus: "ok", language: "en", via: "fetch", publishedAt: new Date(Date.now() - 60_000) });
   const jobId = await boss.send(queue, { articleId }, { singletonKey: articleId });
   const running = worker(queue);
@@ -573,8 +576,8 @@ for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "faile
   // Isolate this real pg-boss worker from articles queued by the other invariant tests. No retry delay:
   // the restarted worker's first poll takes the retry instead of waiting out a polling interval.
   await boss.createQueue(queue, { policy: "short", retryLimit: 4, retryDelay: 0, expireInSeconds: 120 });
-  const { articleId } = await upsertMaterial({ sourceId: SHUTDOWN_SOURCE, url: `https://example.org/analyze-stop-${T}/${failScore}`, title: `A new model released ${T} ${failScore}`,
-    bodyText: `A lab released a new AI model with benchmarks and prices. ${T} ${failScore} ` + "The release explains model capabilities and evaluation results. ".repeat(10),
+  const { articleId } = await upsertMaterial({ sourceId: SHUTDOWN_SOURCE, url: `https://example.org/analyze-stop-${T}/${failScore}`, title: `A new patent granted ${T} ${failScore}`,
+    bodyText: `A patent was granted for a new screening platform. ${T} ${failScore} ` + "The grant notice names the patent holder and the grant date. ".repeat(10),
     bodyStatus: "ok", language: "en", via: "fetch", publishedAt: new Date(Date.now() - 60_000) });
   await sql`UPDATE articles SET processing_attempts=2,processing_error='prior temporary failure',processing_queued_at=now() WHERE id=${articleId}`;
   const jobId = await boss.send(queue, { articleId }, { singletonKey: articleId });
@@ -616,7 +619,7 @@ test("an unresolved current identity rejects without falling back to summarize o
 });
 
 const missingArticle = (changes: Partial<AnalyzeInputArticle> = {}): AnalyzeInputArticle => ({
-  id: `missing-${tag()}`, revision: 1, title: "模型发布", url: "https://example.org/news", author: null,
+  id: `missing-${tag()}`, revision: 1, title: "发明授权", url: "https://example.org/news", author: null,
   publishedAt: new Date("2026-10-02T00:00:00Z"), bodyStatus: "unconfirmed", bodyText: null,
   excerpt: null, media: [], xPost: null,
   source: { name: "Fixture", kind: "rss", tier: "T1", firstParty: true }, ...changes,
@@ -637,8 +640,8 @@ test("title-only articles wait for evidence without a model call (no prefilter l
 });
 
 test("real body, feed excerpt and quoted text still receive both scores and writing", async (t) => {
-  for (const changes of [{ bodyText: "来源确认模型发布。" }, { excerpt: "来源确认模型发布。" },
-    { xPost: { text: "支持", quoted: { text: "来源确认模型发布。" } } }]) await t.test(JSON.stringify(changes), async () => {
+  for (const changes of [{ bodyText: "来源确认发明授权。" }, { excerpt: "来源确认发明授权。" },
+    { xPost: { text: "支持", quoted: { text: "来源确认发明授权。" } } }]) await t.test(JSON.stringify(changes), async () => {
     const beforeLen = requests.length;
     const out = normalizeAnalysis(await runFresh(missingArticle(changes)));
     const seen = requests.slice(beforeLen).map((r) => r.step);
@@ -668,14 +671,14 @@ test("a later material revision can be scored after the title-only revision wait
   const input = missingArticle();
   assert.equal(normalizeAnalysis(await runFresh(input)).relevance, "unknown");
   const beforeLen = requests.length;
-  const out = normalizeAnalysis(await runFresh({ ...input, revision: 2, bodyStatus: "ok", bodyText: "来源确认模型发布。" }));
+  const out = normalizeAnalysis(await runFresh({ ...input, revision: 2, bodyStatus: "ok", bodyText: "来源确认发明授权。" }));
   assert.equal(requests.slice(beforeLen).filter((r) => r.step === "score").length, 2);
   assert.equal(out.relevance, "pass");
   assert.equal(out.selected, true);
 });
 
-const consistencyMaterial = (name: string) => ({ sourceId: SOURCE, url: `https://example.org/${SOURCE}/${name}`, title: `A lab releases a model ${name}`,
-  bodyText: `A lab released a model ${name}. ` + "The release includes benchmark results and pricing details. ".repeat(12),
+const consistencyMaterial = (name: string) => ({ sourceId: SOURCE, url: `https://example.org/${SOURCE}/${name}`, title: `A patent is granted ${name}`,
+  bodyText: `A patent was granted for ${name}. ` + "The notice names the patent holder and grant date. ".repeat(12),
   bodyStatus: "ok" as const, via: "fetch" as const, publishedAt: new Date(Date.now() - 60_000) });
 
 test("a late successful analysis preserves newer input awaiting processing", async () => {
@@ -686,7 +689,7 @@ test("a late successful analysis preserves newer input awaiting processing", asy
   const pending = processArticle(articleId);
   await waiting.entered.promise;
   try {
-    const revised = await upsertMaterial({ ...input, title: "The lab corrects the release", bodyText: "Corrected benchmark and pricing details. ".repeat(12) });
+    const revised = await upsertMaterial({ ...input, title: "The agency corrects the grant notice", bodyText: "Corrected patent holder and filing details. ".repeat(12) });
     assert.equal(revised.revised, true);
   } finally {
     prefilterHold = null;

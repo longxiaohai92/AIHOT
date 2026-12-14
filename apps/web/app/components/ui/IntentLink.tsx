@@ -22,6 +22,7 @@ export function IntentLink({ onPointerDown, onTouchStart, onTouchMove, onTouchEn
   };
   const cancel = () => { clear(); setPressedOn(null); };
   useEffect(() => { cancel(); return clear; }, [props.to]);
+  const external = typeof props.to === "string" && /^(?:[a-z][\w+.-]*:|\/\/)/i.test(props.to);
   return <><Link {...props} prefetch="none"
     onPointerDown={(e) => {
       onPointerDown?.(e);
@@ -37,7 +38,7 @@ export function IntentLink({ onPointerDown, onTouchStart, onTouchMove, onTouchEn
     onTouchMove={(e) => { onTouchMove?.(e); cancel(); }}
     onTouchEnd={(e) => { onTouchEnd?.(e); cancel(); }}
     onTouchCancel={(e) => { onTouchCancel?.(e); cancel(); }}
-  />{pressedOn === location.key && <PressedPrefetch to={props.to} />}</>;
+  />{pressedOn === location.key && !external && <PressedPrefetch to={props.to} />}</>;
 }
 
 function PressedPrefetch({ to }: Pick<LinkProps, "to">) {

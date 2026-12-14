@@ -62,6 +62,9 @@ export const FeedItem = memo(function FeedItem({ item, group, developments, filt
     <article className="relative min-w-0 lg:card lg:card-hover lg:px-[18px] lg:pb-[14px] lg:pt-[15px]" data-item-id={item.id}>
       <header className="flex min-h-[22px] items-center gap-1.5 text-ui-caption-lg leading-[18px] text-ink-4 lg:min-h-[18px] lg:gap-2">
         <SourceLine item={item} className="text-ink-4" />
+        {item.category && (
+          <span className={`shrink-0 text-accent ${showTags ? "lg:hidden" : ""}`}>{categoryLabel(item.category, locale)}</span>
+        )}
         {at && (
           <time dateTime={at} className="mono shrink-0 text-ui-caption lg:hidden">
             · {beijingTime(at)}
@@ -74,12 +77,7 @@ export const FeedItem = memo(function FeedItem({ item, group, developments, filt
           </span>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-1 pl-2 lg:gap-1.5">
-          <span className="hidden lg:inline-flex">
-            <ScoreLabel score={item.score} />
-          </span>
-          <span className="lg:hidden">
-            <ScoreLabel score={item.score} compact />
-          </span>
+          <ScoreLabel score={item.score} compactOnPhone />
           <span className="-my-[11px] -mr-3 inline-flex lg:-my-1 lg:mr-0">
             <StarButton item={item} className="size-11 lg:size-[26px] lg:touch:before:absolute lg:touch:before:-inset-[9px] lg:touch:before:content-['']" />
           </span>

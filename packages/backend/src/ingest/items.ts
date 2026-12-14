@@ -3,7 +3,9 @@
 // today's news and are never pushed. Unknown sources are created isolated, awaiting an operator.
 import { sql } from "../db.ts";
 import { upsertMaterial } from "../content/materials.ts";
+import { publisherOwnsUrl } from "../content/provenance.ts";
 import { queueProcessing } from "../jobs/content.ts";
+import { filterPublicationWindow } from "../sources/filters.ts";
 import { readPublicationDate } from "../sources/dates.ts";
 import { normalizeUrl } from "../lib/url.ts";
 
@@ -31,14 +33,19 @@ export async function ingestItems(body: { sourceId?: unknown; sourceName?: unkno
   if (!sourceId || !items.length) throw new IngestError(400, "sourceId and items[] required");
   if (items.length > MAX_ITEMS) throw new IngestError(413, `items[] exceeds max ${MAX_ITEMS} per request`);
 
-  const [source] = await sql<{ id: string; participation_mode: string; enabled: boolean }[]>`
+  const [source] = await sql<{ id: string; kind: string; config: {
+    publishedAfter?: string; publishedAtUtcOffset?: string; allowUrlPrefixes?: string[];
+  } }[]>`
     INSERT INTO sources (id, name, kind, config, tier, participation_mode, interval_minutes, enabled, health, tags)
     VALUES (${sourceId.slice(0, 120)}, ${typeof body.sourceName === "string" && body.sourceName.trim() ? body.sourceName.trim().slice(0, 200) : sourceId.slice(0, 120)},
             'external', '{}'::jsonb, 'T2', 'isolated', 1440, true, 'ok', ${["ingest:auto-created"]})
     ON CONFLICT (id) DO UPDATE SET last_ok_at = now() WHERE sources.enabled
-    RETURNING id, participation_mode, enabled`;
+    RETURNING id, kind, config`;
   if (!source) throw new IngestError(409, "source paused");
 
+  const { publishedAfter, publishedAtUtcOffset, allowUrlPrefixes } = source.config;
+  const scope = source.kind === "external" && allowUrlPrefixes
+    ? { id: source.id, kind: source.kind, config: { publisherUrlPrefixes: allowUrlPrefixes } } : null;
   const seen = new Set<string>();
   let created = 0;
   for (const it of items) {
@@ -48,8 +55,10 @@ export async function ingestItems(body: { sourceId?: unknown; sourceName?: unkno
     if (!title || !rawUrl) continue;
     const url = normalizeUrl(rawUrl);
     if (!url || seen.has(url)) continue;
+    if (scope && !publisherOwnsUrl(scope, rawUrl)) continue;
+    const publication = readPublicationDate(typeof it.publishedAt === "string" ? it.publishedAt : null, publishedAtUtcOffset ?? "+00:00");
+    if (!filterPublicationWindow([{ url: rawUrl, title, ...publication }], publishedAfter).length) continue;
     seen.add(url);
-    const publication = readPublicationDate(typeof it.publishedAt === "string" ? it.publishedAt : null, "+00:00");
     const flags = it.raw?._aihot ?? {};
     const res = await upsertMaterial({
       sourceId: source!.id,

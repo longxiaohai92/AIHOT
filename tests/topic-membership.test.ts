@@ -15,16 +15,23 @@ test("topic lists and pool counts share the exact membership predicate", async (
   const at = new Date("2026-01-01T00:00:00Z");
   const now = new Date(+at + 1000);
   const cases = [
-    { title: "", original: null, tags: ["Agent"], topics: ["agent"] },
-    { title: "Anthropic Agent", original: null, tags: [], topics: [] },
-    { title: "", original: null, tags: ["entity:anthropic"], topics: ["anthropic"] },
-    { title: "Unrelated", original: null, tags: ["entity:anthropic", "entity:openai"], topics: [] },
-    { title: "Unrelated", original: "ANTHROPIC launches a model", tags: ["entity:anthropic", "entity:openai"], topics: ["anthropic"] },
-    { title: "Metadata", original: null, tags: ["entity:meta", "entity:openai"], topics: [] },
-    { title: "发布Meta的新模型", original: null, tags: ["entity:meta", "entity:openai"], topics: ["meta"] },
-    { title: "Unselected", original: null, tags: ["Agent", "entity:anthropic"], topics: ["agent", "anthropic"], selected: false },
-    { title: "Withdrawn", original: null, tags: ["Agent", "entity:anthropic"], topics: ["agent", "anthropic"], visibility: "withdrawn" },
-    { title: "Future", original: null, tags: ["Agent", "entity:anthropic"], topics: ["agent", "anthropic"], future: true },
+    { title: "", original: null, tags: ["集中判图"], topics: ["centralized"] },
+    { title: "同方威视 集中判图", original: null, tags: [], topics: [] },
+    { title: "", original: null, tags: ["entity:nuctech"], topics: ["nuctech"] },
+    { title: "Unrelated", original: null, tags: ["entity:nuctech", "entity:hikvision"], topics: [] },
+    { title: "Unrelated", original: "NUCTECH launches a scanner", tags: ["entity:nuctech", "entity:hikvision"], topics: ["nuctech"] },
+    { title: "Eastimagedata", original: null, tags: ["entity:eastimage", "entity:hikvision"], topics: [] },
+    { title: "发布Eastimage的新设备", original: null, tags: ["entity:eastimage", "entity:hikvision"], topics: ["eastimage"] },
+    { title: "发明申请公开", original: null, tags: ["发明专利", "发明公开"], topics: ["applications"] },
+    { title: "发明授权公告", original: null, tags: ["发明专利", "发明授权"], topics: ["grants"] },
+    { title: "安检设备招标", original: null, tags: ["行业观察", "招标采购"], topics: ["notices"] },
+    { title: "中标候选人公示", original: null, tags: ["行业观察", "候选公示"], topics: ["candidates"] },
+    { title: "成交结果公告", original: null, tags: ["中标成交", "成交结果"], topics: ["awards"] },
+    { title: "杭州睿影探测科技有限公司", original: null, tags: ["entity:hikrayin", "entity:rayin-detection"], topics: ["rayin-detection"] },
+    { title: "杭州睿影科技有限公司", original: null, tags: ["entity:hikrayin", "entity:rayin-detection"], topics: ["hikrayin"] },
+    { title: "Unselected", original: null, tags: ["集中判图", "entity:nuctech"], topics: ["centralized", "nuctech"], selected: false },
+    { title: "Withdrawn", original: null, tags: ["集中判图", "entity:nuctech"], topics: ["centralized", "nuctech"], visibility: "withdrawn" },
+    { title: "Future", original: null, tags: ["集中判图", "entity:nuctech"], topics: ["centralized", "nuctech"], future: true },
   ];
   await sql`INSERT INTO sources (id, name, kind, tier) VALUES (${prefix}, ${prefix}, 'rss', 'T1')`;
   for (const [i, row] of cases.entries()) {
@@ -36,7 +43,7 @@ test("topic lists and pool counts share the exact membership predicate", async (
       VALUES (${id}, ${prefix}, ${row.title}, ${row.original}, ${`https://example.org/${id}`}, ${at}, ${at},
         ${at}, ${row.future ? new Date(+now + 1) : at}, ${row.selected ?? true}, true, ${row.visibility ?? "public"}, 'news', ${row.tags})`;
   }
-  const topics = ["anthropic", "meta", "agent"].map(slug => findTopic(slug)!);
+  const topics = ["nuctech", "eastimage", "centralized", "applications", "grants", "notices", "candidates", "awards", "hikrayin", "rayin-detection"].map(slug => findTopic(slug)!);
   const membership = new Map((await sql<{ id: string; topics: string[] }[]>`
     SELECT p.article_id AS id, ${topicMembership(topics)} AS topics FROM publications p WHERE p.source_id = ${prefix}`)
     .map(row => [row.id, row.topics]));

@@ -1,0 +1,14 @@
+{
+  "name": "@aihot/watch",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./module": "./module.ts",
+    "./web": "./web.tsx"
+  },
+  "dependencies": {
+    "@aihot/industry": "*",
+    "react": "19.3.0",
+    "react-router": "8.5.3"
+  }
+}

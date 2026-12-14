@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { unsupportedConfig } from "@aihot/backend/sources/config-keys";
 
 test("ordinary listing sources accept an exact UTC publication boundary", () => {
-  for (const kind of ["rss", "web_list", "json_list"] as const) {
+  for (const kind of ["rss", "web_list", "json_list", "external"] as const) {
     for (const publishedAfter of ["2026-09-28T00:00:00.000Z", "2026-09-28T00:00:00Z", "2024-02-29T23:59:59.999Z"]) {
       assert.deepEqual(unsupportedConfig(kind, { publishedAfter }), []);
     }
@@ -19,11 +19,18 @@ test("a publication boundary rejects missing zones, incomplete and impossible da
 });
 
 test("channels that do not apply the publication boundary refuse it instead of ignoring it", () => {
-  for (const kind of ["x_search", "mp_account", "external"] as const) {
+  for (const kind of ["x_search", "mp_account"] as const) {
     assert.deepEqual(unsupportedConfig(kind, { publishedAfter: "2026-09-28T00:00:00Z" }), ["publishedAfter"]);
   }
 });
 
 test("RSS can name the timezone of a date-only feed entry", () => {
   assert.deepEqual(unsupportedConfig("rss", { publishedAtUtcOffset: "+00:00" }), []);
+});
+
+test("external feeds reject ambiguous origin restrictions", () => {
+  for (const allowUrlPrefixes of [[], ["https://example.org/notices?x=1"], ["https://user@example.org/"], ["//example.org/"]]) {
+    assert.deepEqual(unsupportedConfig("external", { allowUrlPrefixes }), ["allowUrlPrefixes"]);
+  }
+  assert.deepEqual(unsupportedConfig("external", { allowUrlPrefixes: ["https://example.org/notices/"] }), []);
 });

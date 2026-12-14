@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { looksZh } from "@aihot/backend/editorial/writing";
 import { isChineseBody, exportTranslation } from "@aihot/backend/publication/items";
 import { stripTags } from "@aihot/backend/lib/text";
+import { TAG_DISPLAY } from "@aihot/industry/taxonomy";
 import { displayTag } from "@aihot/contracts/taxonomy";
 
 // Regression coverage for HTML attributes that contain `>` in real source pages.
@@ -107,9 +108,12 @@ test("a few Han characters in a long English body do not make it Chinese", () =>
   assert.equal(looksZh("Hello 世界"), true);
 });
 
-test("displayTag maps slash tags to clean labels, hides internal filter tags, and keeps ordinary tags", () => {
-  assert.equal(displayTag("开源/仓库"), "开源");
-  assert.equal(displayTag("部署/工程"), "工程部署");
-  assert.equal(displayTag("非AI/通用工具"), null);
-  assert.equal(displayTag("OpenAI"), "OpenAI");
+test("displayTag maps configured labels, hides internal tags and keeps ordinary ones", t => {
+  const labels = TAG_DISPLAY as Record<string, string | null>;
+  labels["示例/产品"] = "示例产品";
+  labels["示例/内部"] = null;
+  t.after(() => { delete labels["示例/产品"]; delete labels["示例/内部"]; });
+  assert.equal(displayTag("示例/产品"), "示例产品");
+  assert.equal(displayTag("示例/内部"), null);
+  assert.equal(displayTag("同方威视"), "同方威视");
 });

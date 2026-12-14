@@ -2,706 +2,575 @@
   "groups": [
     {
       "key": "company",
-      "name": "公司与模型",
-      "blurb": "追踪重点公司的模型发布、产品变化与动向"
+      "name": "友商名录",
+      "blurb": "按实际申请人、权利人和项目供应商跟踪动态"
     },
     {
       "key": "field",
-      "name": "技术方向",
-      "blurb": "按技术方向深挖：Agent、多模态、具身智能……"
+      "name": "应用场景",
+      "blurb": "按研究方向、产品类型和应用场景跟踪进展"
     },
     {
       "key": "genre",
-      "name": "内容类型",
-      "blurb": "按内容形式看：新模型、论文、教程、观点……"
+      "name": "公告与进展",
+      "blurb": "按采购、专利、产品、研究资料和标准阶段查阅"
     }
   ],
   "topics": [
     {
-      "slug": "openai",
-      "name": "OpenAI / ChatGPT",
+      "slug": "nuctech",
+      "name": "同方威视",
       "group": "company",
-      "entityId": "openai",
-      "definition": "GPT 系列模型、ChatGPT、Sora 的最新动作，以及 OpenAI 的战略与人事变化。"
-    },
-    {
-      "slug": "anthropic",
-      "name": "Anthropic / Claude",
-      "group": "company",
-      "entityId": "anthropic",
-      "definition": "Claude 模型和 Claude Code 的更新，以及 Anthropic 在安全研究与商业上的动向。"
-    },
-    {
-      "slug": "google",
-      "name": "Google / Gemini",
-      "group": "company",
-      "entityId": "google",
+      "entityId": "nuctech",
       "aliases": [
-        "DeepMind"
+        "同方威视技术股份有限公司",
+        "NUCTECH",
+        "清华同方威视技术股份有限公司"
       ],
-      "definition": "Gemini、Veo 等模型进展，DeepMind 前沿研究，以及 Google 各条产品线的 AI 更新。"
+      "definition": "同方威视技术股份有限公司。曾用名仅用于检索。与高校共同申请时保留所有申请人。"
     },
     {
-      "slug": "deepseek",
-      "name": "DeepSeek",
+      "slug": "hikrayin",
+      "name": "海康睿影",
       "group": "company",
-      "entityId": "deepseek",
-      "definition": "深度求索的新模型、开源权重、技术报告，以及 API 价格与服务动态。"
-    },
-    {
-      "slug": "qwen",
-      "name": "千问 Qwen",
-      "group": "company",
-      "entityId": "qwen",
-      "definition": "阿里千问 Qwen 从旗舰到端侧小模型的各代发布与开源动态。"
-    },
-    {
-      "slug": "kimi",
-      "name": "月之暗面 / Kimi",
-      "group": "company",
-      "entityId": "kimi",
-      "aliases": ["Kimi / 月之暗面"],
-      "definition": "月之暗面的 Kimi 产品迭代、K 系列开源模型与长文本能力进展。"
-    },
-    {
-      "slug": "minimax",
-      "name": "MiniMax",
-      "group": "company",
-      "entityId": "minimax",
-      "definition": "MiniMax 的 M 系列模型、语音和音视频生成能力，以及开源与商业化动作。"
-    },
-    {
-      "slug": "zhipu",
-      "name": "智谱 GLM",
-      "group": "company",
-      "entityId": "zhipu",
-      "definition": "智谱 GLM 系列的新模型与开源发布，重点看编程、推理和商业化进展。"
-    },
-    {
-      "slug": "xai",
-      "name": "xAI / Grok",
-      "group": "company",
-      "entityId": "xai",
-      "definition": "马斯克旗下 xAI 的 Grok 模型迭代、算力集群建设，以及与 X 平台的整合。"
-    },
-    {
-      "slug": "meta",
-      "name": "Meta / Llama",
-      "group": "company",
-      "entityId": "meta",
-      "definition": "Meta 推出的 Llama、Muse 等模型，以及超级智能实验室和 Meta AI 产品动向。"
-    },
-    {
-      "slug": "microsoft",
-      "name": "Microsoft / Copilot",
-      "group": "company",
-      "entityId": "microsoft",
-      "definition": "微软 Copilot 全线产品、Azure AI 云服务，以及与 OpenAI 合作的最新动向。"
-    },
-    {
-      "slug": "nvidia",
-      "name": "NVIDIA 英伟达",
-      "group": "company",
-      "entityId": "nvidia",
-      "definition": "英伟达的新一代 GPU、CUDA 软件生态、机器人平台，以及 AI 算力供需变化。"
-    },
-    {
-      "slug": "hugging-face",
-      "name": "Hugging Face",
-      "group": "company",
-      "entityId": "hugging-face",
-      "definition": "Hugging Face 社区里最受关注的开源模型、数据集、工具和榜单变化。"
-    },
-    {
-      "slug": "cursor",
-      "name": "Cursor",
-      "group": "company",
-      "entityId": "cursor",
-      "definition": "Cursor 编辑器与编程 Agent 的功能迭代、自研模型和订阅定价变化。"
-    },
-    {
-      "slug": "openrouter",
-      "name": "OpenRouter",
-      "group": "company",
-      "entityId": "openrouter",
-      "definition": "OpenRouter 上的热门新模型、接口价格变化与开发者真实调用排行。"
-    },
-    {
-      "slug": "bytedance",
-      "name": "字节跳动 / 豆包",
-      "group": "company",
-      "entityId": "bytedance",
+      "entityId": "hikrayin",
       "aliases": [
-        "ByteDance",
-        "Doubao",
-        "字节 Seed",
-        "火山引擎",
-        "TRAE"
+        "杭州睿影科技有限公司",
+        "杭州睿影科技",
+        "Hikrayin"
       ],
-      "definition": "字节跳动 Seed 团队的大模型与多模态研究、豆包产品线、TRAE 编程工具与火山引擎 AI 动态。"
+      "definition": "杭州睿影科技有限公司。海康威视控股子公司。区分安检产品与工业检测业务。"
     },
     {
-      "slug": "tencent",
-      "name": "腾讯混元",
+      "slug": "rayin-detection",
+      "name": "睿影探测",
       "group": "company",
-      "entityId": "tencent",
+      "entityId": "rayin-detection",
       "aliases": [
-        "腾讯",
-        "Tencent",
-        "Hunyuan",
-        "腾讯元宝"
+        "杭州睿影探测科技有限公司"
       ],
-      "definition": "腾讯混元大模型、3D 与多模态生成开源进展，以及元宝等应用产品的最新动态。"
+      "definition": "杭州睿影探测科技有限公司。杭州睿影科技有限公司全资子公司，单独统计公告与专利。"
     },
     {
-      "slug": "baidu",
-      "name": "百度文心",
+      "slug": "haishen",
+      "name": "海深科技",
       "group": "company",
-      "entityId": "baidu",
+      "entityId": "haishen",
       "aliases": [
-        "百度",
-        "Baidu",
-        "ERNIE",
-        "文心一言"
+        "海深智能科技（上海）有限公司",
+        "海深智能",
+        "海深智能科技(上海)有限公司"
       ],
-      "definition": "百度文心大模型迭代、开源发布、百度智能云与萝卜快跑等 AI 业务进展。"
+      "definition": "海深智能科技（上海）有限公司。官网可核对主体和产品。静态介绍不作为新品首发。"
     },
     {
-      "slug": "ant-group",
-      "name": "蚂蚁集团 / 百灵",
+      "slug": "telesound",
+      "name": "声迅股份",
       "group": "company",
-      "entityId": "ant-group",
+      "entityId": "telesound",
       "aliases": [
-        "蚂蚁集团",
-        "蚂蚁百灵",
-        "Ant Ling",
-        "inclusionAI"
+        "北京声迅电子股份有限公司",
+        "声迅电子"
       ],
-      "definition": "蚂蚁集团百灵大模型、inclusionAI 开源研究，以及金融与具身智能方向的最新动作。"
+      "definition": "北京声迅电子股份有限公司。证券代码 003004。区分安检设备采购、驻场服务和维保。"
     },
     {
-      "slug": "stepfun",
-      "name": "阶跃星辰",
+      "slug": "hikvision",
+      "name": "海康威视",
       "group": "company",
-      "entityId": "stepfun",
+      "entityId": "hikvision",
       "aliases": [
-        "StepFun"
+        "杭州海康威视数字技术股份有限公司",
+        "Hikvision"
       ],
-      "definition": "阶跃星辰 Step 系列多模态、语音与推理模型的发布、开源进展与生态合作。"
+      "definition": "杭州海康威视数字技术股份有限公司。证券代码 002415。集团披露不直接归给睿影或睿影探测。"
     },
     {
-      "slug": "openbmb",
-      "name": "面壁智能",
+      "slug": "huashi",
+      "name": "华视智检",
       "group": "company",
-      "entityId": "openbmb",
+      "entityId": "huashi",
       "aliases": [
-        "OpenBMB",
-        "MiniCPM"
+        "浙江华视智检科技有限公司"
       ],
-      "definition": "面壁智能与 OpenBMB 开源社区的 MiniCPM 端侧模型、小钢炮系列迭代与硬件合作。"
+      "definition": "浙江华视智检科技有限公司。与大华股份分开追踪，集团新闻需注明实际业务主体。"
     },
     {
-      "slug": "xiaomi",
-      "name": "小米 MiMo",
+      "slug": "eastimage",
+      "name": "上海东影",
       "group": "company",
-      "entityId": "xiaomi",
+      "entityId": "eastimage",
       "aliases": [
-        "小米",
-        "Xiaomi",
-        "MiMo"
+        "上海英迈吉东影图像设备有限公司",
+        "英迈吉东影",
+        "Eastimage"
       ],
-      "definition": "小米 MiMo 大模型开源与推理突破，以及人车家全生态的端侧 AI 进展。"
+      "definition": "上海英迈吉东影图像设备有限公司。上海英曼尼安全装备有限公司另列核验，不作同一法人。"
     },
     {
-      "slug": "kling",
-      "name": "可灵 Kling",
+      "slug": "bve",
+      "name": "北京真空电子",
       "group": "company",
-      "entityId": "kling",
+      "entityId": "bve",
       "aliases": [
-        "可灵",
-        "Kling AI",
-        "快手"
+        "北京真空电子科技有限公司"
       ],
-      "definition": "快手可灵 Kling 视频与图像生成模型的版本更新、可控创作能力及商业化动向。"
+      "definition": "北京真空电子科技有限公司。中国电科十二所仅作关联线索，不合并为同一申请人。"
     },
     {
-      "slug": "meituan",
-      "name": "美团 LongCat",
+      "slug": "tianhe",
+      "name": "天和时代",
       "group": "company",
-      "entityId": "meituan",
+      "entityId": "tianhe",
       "aliases": [
-        "美团",
-        "Meituan",
-        "LongCat"
+        "深圳市天和时代电子设备有限公司"
       ],
-      "definition": "美团 LongCat 大模型研发、开源进展，以及本地生活与无人配送场景的 AI 应用。"
+      "definition": "深圳市天和时代电子设备有限公司。“安天下”仅作品牌线索，核对供应商全称后归属。"
     },
     {
-      "slug": "sensetime",
-      "name": "商汤 SenseTime",
+      "slug": "obethz",
+      "name": "欧必翼",
       "group": "company",
-      "entityId": "sensetime",
+      "entityId": "obethz",
       "aliases": [
-        "商汤",
-        "商汤科技",
-        "SenseTime"
+        "欧必翼太赫兹科技（北京）有限公司",
+        "欧必翼太赫兹科技(北京)有限公司",
+        "OBETHZ"
       ],
-      "definition": "商汤日日新大模型、多模态视觉与算力基础设施的最新发布及业务动向。"
+      "definition": "欧必翼太赫兹科技（北京）有限公司。OBE 缩写有歧义。展会演示和项目交付分开记录。"
     },
     {
-      "slug": "shengshu",
-      "name": "生数科技 / Vidu",
+      "slug": "grgintech",
+      "name": "运通智能",
       "group": "company",
-      "entityId": "shengshu",
+      "entityId": "grgintech",
       "aliases": [
-        "生数科技",
-        "Vidu",
-        "Shengshu"
+        "广州运通智能科技股份有限公司",
+        "广州广电运通智能科技有限公司"
       ],
-      "definition": "生数科技 Vidu 视频生成模型与多主体一致性创作工具的产品迭代与融资动态。"
+      "definition": "广州运通智能科技股份有限公司。原广州广电运通智能科技有限公司。广电运通集团单独核验。"
     },
     {
-      "slug": "kunlun",
-      "name": "昆仑万维",
+      "slug": "fiscan",
+      "name": "中盾安民",
       "group": "company",
-      "entityId": "kunlun",
+      "entityId": "fiscan",
       "aliases": [
-        "Kunlun",
-        "Skywork",
-        "天工"
+        "北京中盾安民分析技术有限公司",
+        "FISCAN"
       ],
-      "definition": "昆仑万维天工与 Skywork 系列大模型、AI 音乐/视频应用及开源动态。"
+      "definition": "北京中盾安民分析技术有限公司。“神盾”仅作品牌线索，公安部第一研究所单独核验。"
     },
     {
-      "slug": "xiaohongshu",
-      "name": "小红书技术",
+      "slug": "hangxing",
+      "name": "航星机器",
       "group": "company",
-      "entityId": "xiaohongshu",
+      "entityId": "hangxing",
       "aliases": [
-        "小红书",
-        "REDtech",
-        "Xiaohongshu"
+        "北京航星机器制造有限公司"
       ],
-      "definition": "小红书技术团队在开源模型、多模态生成、推荐与 AI 搜索方面的最新成果。"
+      "definition": "北京航星机器制造有限公司。协会资料用于核名，项目归属以公告列名为准。"
     },
     {
-      "slug": "jingdong",
-      "name": "京东 JoyAI",
+      "slug": "iflytek",
+      "name": "科大讯飞",
       "group": "company",
-      "entityId": "jingdong",
+      "entityId": "iflytek",
       "aliases": [
-        "京东",
-        "JoyAI"
+        "科大讯飞股份有限公司",
+        "iFlytek"
       ],
-      "definition": "京东 JoyAI 大模型与智能体框架、零售物流与数字人等产业 AI 进展。"
+      "definition": "科大讯飞股份有限公司。科大讯飞（苏州）科技有限公司单独核验，排除通用模型动态。"
     },
     {
-      "slug": "unitree",
-      "name": "宇树 Unitree",
+      "slug": "visight",
+      "name": "唯思科技",
       "group": "company",
-      "entityId": "unitree",
+      "entityId": "visight",
       "aliases": [
-        "宇树",
-        "宇树科技",
-        "Unitree"
+        "唯思科技（北京）有限公司",
+        "唯思科技(北京)有限公司",
+        "ViSiTech"
       ],
-      "definition": "宇树科技人形机器人与四足机器人的新品发布、运动控制演示、开源生态与商业化进展。"
+      "definition": "唯思科技（北京）有限公司。采用公告列明的供应商全称。海关软件服务与设备销售分列。"
     },
     {
-      "slug": "manus",
-      "name": "Manus",
-      "group": "company",
-      "entityId": "manus",
-      "aliases": [
-        "Manus AI"
-      ],
-      "definition": "通用 AI Agent 产品 Manus 的能力迭代、使用案例、商业化与公司动向。"
-    },
-    {
-      "slug": "mistral",
-      "name": "Mistral AI",
-      "group": "company",
-      "entityId": "mistral",
-      "aliases": [
-        "Mistral"
-      ],
-      "definition": "欧洲大模型公司 Mistral AI 的开源与商用模型、Le Chat 产品及企业合作动向。"
-    },
-    {
-      "slug": "cohere",
-      "name": "Cohere",
-      "group": "company",
-      "entityId": "cohere",
-      "aliases": [
-        "Cohere Labs"
-      ],
-      "definition": "企业级大模型公司 Cohere 的 Command、Embed 与 Rerank 系列模型及研究进展。"
-    },
-    {
-      "slug": "perplexity",
-      "name": "Perplexity",
-      "group": "company",
-      "entityId": "perplexity",
-      "aliases": [
-        "Perplexity AI"
-      ],
-      "definition": "AI 搜索引擎 Perplexity 的产品更新、Comet 浏览器、深度研究能力与融资合作动向。"
-    },
-    {
-      "slug": "midjourney",
-      "name": "Midjourney",
-      "group": "company",
-      "entityId": "midjourney",
-      "definition": "AI 图像与视频生成平台 Midjourney 的模型大版本更新、网页编辑工具与社区动向。"
-    },
-    {
-      "slug": "elevenlabs",
-      "name": "ElevenLabs",
-      "group": "company",
-      "entityId": "elevenlabs",
-      "definition": "ElevenLabs 的语音合成、实时语音 Agent、音效音乐模型与商业化进展。"
-    },
-    {
-      "slug": "suno",
-      "name": "Suno",
-      "group": "company",
-      "entityId": "suno",
-      "aliases": [
-        "Suno AI"
-      ],
-      "definition": "AI 音乐生成平台 Suno 的模型版本迭代、创作工作流与版权合作动态。"
-    },
-    {
-      "slug": "cognition",
-      "name": "Cognition / Devin",
-      "group": "company",
-      "entityId": "cognition",
-      "aliases": [
-        "Cognition AI",
-        "Devin"
-      ],
-      "definition": "Cognition 旗下 AI 软件工程师 Devin、Windsurf 与自主编程 Agent 的最新进展。"
-    },
-    {
-      "slug": "luma-ai",
-      "name": "Luma AI",
-      "group": "company",
-      "entityId": "luma-ai",
-      "aliases": [
-        "Luma Labs"
-      ],
-      "definition": "Luma AI 的 Dream Machine 与 Ray 系列视频模型、3D 视觉生成与创意产品动态。"
-    },
-    {
-      "slug": "pixverse",
-      "name": "PixVerse",
-      "group": "company",
-      "entityId": "pixverse",
-      "definition": "爱诗科技旗下视频生成平台 PixVerse 的模型更新、实时生成与创作者生态动态。"
-    },
-    {
-      "slug": "figure-ai",
-      "name": "Figure AI",
-      "group": "company",
-      "entityId": "figure-ai",
-      "definition": "人形机器人公司 Figure AI 的 Helix 具身模型、工厂落地演示与融资进展。"
-    },
-    {
-      "slug": "physical-intelligence",
-      "name": "Physical Intelligence",
-      "group": "company",
-      "entityId": "physical-intelligence",
-      "definition": "具身智能研究机构 Physical Intelligence（π）的通用机器人基础模型与论文发布。"
-    },
-    {
-      "slug": "world-labs",
-      "name": "World Labs",
-      "group": "company",
-      "entityId": "world-labs",
-      "definition": "李飞飞联合创立的空间智能公司 World Labs 的世界模型、3D 场景生成与产品动态。"
-    },
-    {
-      "slug": "thinking-machines",
-      "name": "Thinking Machines Lab",
-      "group": "company",
-      "entityId": "thinking-machines",
-      "aliases": [
-        "Thinking Machines"
-      ],
-      "definition": "Mira Murati 创立的 Thinking Machines Lab 的研究方向、团队动向与产品发布。"
-    },
-    {
-      "slug": "safe-superintelligence",
-      "name": "Safe Superintelligence",
-      "group": "company",
-      "entityId": "safe-superintelligence",
-      "definition": "Ilya Sutskever 联合创立的 Safe Superintelligence（SSI）的融资、算力与研究动向。"
-    },
-    {
-      "slug": "waymo",
-      "name": "Waymo",
-      "group": "company",
-      "entityId": "waymo",
-      "definition": "自动驾驶公司 Waymo 的 Robotaxi 运营扩张、世界模型研究与新一代硬件动态。"
-    },
-    {
-      "slug": "apple",
-      "name": "Apple",
-      "group": "company",
-      "entityId": "apple",
-      "aliases": [
-        "苹果",
-        "Apple Intelligence"
-      ],
-      "definition": "苹果 Apple Intelligence、Siri 升级、自研芯片端侧推理与开源研究动态。"
-    },
-    {
-      "slug": "amazon",
-      "name": "Amazon / AWS",
-      "group": "company",
-      "entityId": "amazon",
-      "aliases": [
-        "Amazon",
-        "AWS",
-        "亚马逊"
-      ],
-      "definition": "亚马逊 Nova 大模型、AWS Bedrock 与 Trainium 算力芯片，以及 Alexa+ 等 AI 进展。"
-    },
-    {
-      "slug": "amd",
-      "name": "AMD",
-      "group": "company",
-      "entityId": "amd",
-      "aliases": [
-        "Advanced Micro Devices"
-      ],
-      "definition": "AMD Instinct AI 加速卡、ROCm 开源软件栈，以及与各大 AI 实验室的算力合作动态。"
-    },
-    {
-      "slug": "agent",
-      "name": "Agent 智能体",
+      "slug": "centralized",
+      "name": "集中判图",
       "group": "field",
       "tags": [
-        "Agent"
+        "集中判图"
       ],
-      "definition": "能自己拆任务、调工具、把活干完的智能体，涵盖 Claude Code、Manus 等产品、框架与评测。"
+      "definition": "集中判图平台的采购、试点和验收。"
     },
     {
-      "slug": "coding",
-      "name": "AI 编码",
+      "slug": "edge",
+      "name": "边缘部署",
       "group": "field",
       "tags": [
-        "编码"
+        "边缘部署"
       ],
-      "definition": "AI 编程助手、Vibe Coding 实践、代码模型评测，以及软件开发方式的变化。"
+      "definition": "边缘设备、现场部署和版本交付。"
     },
     {
-      "slug": "reasoning",
-      "name": "推理能力",
+      "slug": "rail",
+      "name": "轨道交通",
       "group": "field",
       "tags": [
-        "推理"
+        "轨道交通"
       ],
-      "definition": "主打先思考再作答的推理模型、思维链方法，以及数学与逻辑评测上的突破和争议。"
+      "definition": "轨道交通与铁路场景的安检项目。"
     },
     {
-      "slug": "multimodal",
-      "name": "多模态",
+      "slug": "aviation",
+      "name": "民航机场",
       "group": "field",
       "tags": [
-        "多模态"
+        "民航机场"
       ],
-      "definition": "文字之外的图像理解、图文混排以及音视频输入输出模型与产品进展。"
+      "definition": "民航产品准入、机场采购与交付。"
     },
     {
-      "slug": "image-gen",
-      "name": "图像生成",
+      "slug": "customs",
+      "name": "海关口岸",
       "group": "field",
       "tags": [
-        "图像生成"
+        "海关口岸"
       ],
-      "definition": "文生图模型更新、修图与图像编辑能力，以及主流 AI 绘画创作工具。"
+      "definition": "海关及口岸查验设备和服务。"
     },
     {
-      "slug": "video",
-      "name": "AI 视频",
+      "slug": "security",
+      "name": "智慧安防",
       "group": "field",
       "tags": [
-        "视频"
+        "智慧安防"
       ],
-      "definition": "文生视频模型、AI 视频编辑工具，以及影视和短片创作的新玩法。"
+      "definition": "与安检业务关联的安防平台和配套服务。"
     },
     {
-      "slug": "voice",
-      "name": "语音与音频",
+      "slug": "xray",
+      "name": "X射线安检",
       "group": "field",
       "tags": [
-        "语音"
+        "X射线安检"
       ],
-      "definition": "语音合成、实时语音对话、音乐生成和音频理解相关的模型与产品。"
+      "definition": "X 射线安检图像研究、设备、项目与相关标准。"
     },
     {
-      "slug": "embodied",
-      "name": "具身智能",
+      "slug": "ct",
+      "name": "CT安检",
       "group": "field",
       "tags": [
-        "具身智能"
+        "CT安检"
       ],
-      "definition": "装进机器人身体里的 AI，涵盖人形机器人、具身基础模型与真实场景操控。"
+      "definition": "CT 安检产品及认证进展。"
     },
     {
-      "slug": "on-device",
-      "name": "端侧 AI",
+      "slug": "liquid",
+      "name": "液体安检",
       "group": "field",
       "tags": [
-        "端侧"
+        "液体安检"
       ],
-      "definition": "直接跑在手机和电脑本地的小模型、离线运行工具与端侧芯片进展。"
+      "definition": "液体安检相关的专利、采购和产品进展。"
     },
     {
-      "slug": "open-source",
-      "name": "开源生态",
+      "slug": "body",
+      "name": "人体安检",
       "group": "field",
       "tags": [
-        "开源生态",
-        "开源/仓库"
+        "人体安检"
       ],
-      "definition": "开放权重、可下载自部署的模型，以及开源框架和 GitHub 上走红的 AI 项目。"
+      "definition": "人员安检设备的认证与交付。"
     },
     {
-      "slug": "engineering",
-      "name": "部署工程",
+      "slug": "matching",
+      "name": "人包关联",
       "group": "field",
       "tags": [
-        "部署/工程"
+        "人包关联"
       ],
-      "definition": "把大模型跑得更快、更省钱的工程实践：推理加速、显存优化、服务部署与基础设施。"
+      "definition": "人包关联产品、平台和项目进展。"
     },
     {
-      "slug": "data-training",
-      "name": "数据与训练",
+      "slug": "venues",
+      "name": "公共场馆",
       "group": "field",
       "tags": [
-        "数据/训练"
+        "公共场馆"
       ],
-      "definition": "大模型的训练方法与数据工程：数据集构建、合成数据、预训练、后训练和算力成本。"
+      "definition": "场馆、医院及公共机构安检项目。"
     },
     {
-      "slug": "safety",
-      "name": "安全对齐",
+      "slug": "xray-models",
+      "name": "安检图像模型",
       "group": "field",
       "tags": [
-        "安全/对齐"
+        "安检图像模型"
       ],
-      "definition": "围绕模型可控与防滥用的安全研究：越狱与防御、模型行为分析、安全评测和治理框架。"
+      "definition": "X 光安检图像模型的研究论文和公开技术报告。"
     },
     {
-      "slug": "mcp",
-      "name": "MCP 与工具调用",
+      "slug": "model-training",
+      "name": "模型训练",
       "group": "field",
       "tags": [
-        "MCP/工具调用"
+        "模型训练"
       ],
-      "definition": "让模型连上外部软件和数据的 MCP 协议、工具调用（Function Calling）及各类生态集成。"
+      "definition": "以 X 光安检图像模型训练为主题的研究动态。"
     },
     {
-      "slug": "rag",
-      "name": "RAG 检索增强",
+      "slug": "data-augmentation",
+      "name": "数据增强",
       "group": "field",
       "tags": [
-        "RAG"
+        "数据增强"
       ],
-      "definition": "让模型先查资料再作答的检索增强生成技术：向量库、文档解析、知识库架构与评测实践。"
+      "definition": "X 光安检图像数据增强方向的研究动态。"
     },
     {
-      "slug": "search",
-      "name": "AI 搜索",
+      "slug": "image-quality",
+      "name": "成像质量",
       "group": "field",
       "tags": [
-        "搜索"
+        "成像质量"
       ],
-      "definition": "用大模型改写信息获取方式的 AI 搜索产品、深度研究（Deep Research）与联网检索能力进展。"
+      "definition": "X 光安检成像质量相关研究、产品与标准。"
     },
     {
-      "slug": "model-releases",
-      "name": "模型发布",
+      "slug": "metal-detector-gates",
+      "name": "金属探测门",
+      "group": "field",
+      "tags": [
+        "金属探测门"
+      ],
+      "definition": "金属探测门相关研究、产品与标准。"
+    },
+    {
+      "slug": "millimeter-wave",
+      "name": "毫米波门",
+      "group": "field",
+      "tags": [
+        "毫米波门"
+      ],
+      "definition": "毫米波安检门相关研究、产品与标准。"
+    },
+    {
+      "slug": "terahertz",
+      "name": "太赫兹门",
+      "group": "field",
+      "tags": [
+        "太赫兹门"
+      ],
+      "definition": "太赫兹安检门相关研究、产品与标准。"
+    },
+    {
+      "slug": "desktop-liquid",
+      "name": "台式液检",
+      "group": "field",
+      "tags": [
+        "台式液检"
+      ],
+      "definition": "台式液体安检设备的研究、产品与标准。"
+    },
+    {
+      "slug": "explosives-screening",
+      "name": "炸检",
+      "group": "field",
+      "tags": [
+        "炸检"
+      ],
+      "definition": "炸检设备的研究、产品与标准公告。"
+    },
+    {
+      "slug": "applications",
+      "name": "发明公开",
       "group": "genre",
       "tags": [
-        "模型发布"
+        "发明公开"
       ],
-      "definition": "各家新模型发布、开源权重上线，以及重点版本的能力和价格变化。"
+      "definition": "按公开日追踪发明申请，不计入授权。"
     },
     {
-      "slug": "product-updates",
-      "name": "产品更新",
+      "slug": "grants",
+      "name": "发明授权",
       "group": "genre",
       "tags": [
-        "产品更新"
+        "发明授权"
       ],
-      "definition": "AI 应用和工具的功能上新、改版与定价调整——看谁家的产品更好用或更贵了。"
+      "definition": "按授权公告日追踪发明专利，核对文献号和权利人。"
+    },
+    {
+      "slug": "awards",
+      "name": "中标成交",
+      "group": "genre",
+      "tags": [
+        "中标成交"
+      ],
+      "definition": "采购结果、金额、供应商及更正，区分租赁与购置。"
+    },
+    {
+      "slug": "products",
+      "name": "产品动态",
+      "group": "genre",
+      "tags": [
+        "产品动态"
+      ],
+      "definition": "安检产品、版本升级及认证。"
+    },
+    {
+      "slug": "projects",
+      "name": "项目落地",
+      "group": "genre",
+      "tags": [
+        "项目落地"
+      ],
+      "definition": "客户试点、交付、上线及验收。"
+    },
+    {
+      "slug": "research",
+      "name": "技术前沿",
+      "group": "genre",
+      "tags": [
+        "技术前沿"
+      ],
+      "definition": "智能安检领域的论文、预印本和厂商技术报告，按本次公开的版本与日期追踪。"
     },
     {
       "slug": "papers",
-      "name": "论文研究",
+      "name": "论文",
       "group": "genre",
       "tags": [
-        "论文/研究"
+        "论文"
       ],
-      "definition": "值得精读的 AI 论文与科研成果，覆盖模型架构、训练方法、能力评测和理论发现。"
+      "definition": "有正式期刊或会议发表记录的智能安检论文。"
     },
     {
-      "slug": "benchmarks",
-      "name": "评测基准",
+      "slug": "preprints",
+      "name": "预印本",
       "group": "genre",
       "tags": [
-        "评测/基准"
+        "预印本"
       ],
-      "definition": "各大模型的第三方评测成绩、榜单变动，以及评测方法本身的争议。"
+      "definition": "按公开版本跟踪预印本，另行核对正式发表记录。"
     },
     {
-      "slug": "tutorials",
-      "name": "教程实践",
+      "slug": "vendor-reports",
+      "name": "厂商技术报告",
       "group": "genre",
       "tags": [
-        "教程/实践"
+        "厂商技术报告"
       ],
-      "definition": "上手就能用的实操文章：提示词写法、工作流搭建、工具用法与真实踩坑经验。"
+      "definition": "厂商公开的技术报告，区分厂商自述和独立验证。"
     },
     {
-      "slug": "opinions",
-      "name": "大佬观点",
+      "slug": "standards",
+      "name": "政策标准",
       "group": "genre",
       "tags": [
-        "大佬观点"
+        "政策标准"
       ],
-      "definition": "行业关键人物的思考与交锋：创始人访谈、研究者论战与一线投资人判断。"
+      "definition": "跟踪安检安防政策和国家、行业、地方标准，区分适用地区、版本及征求意见、发布、实施等阶段。"
     },
     {
-      "slug": "trends",
-      "name": "现象与趋势",
+      "slug": "national-standards",
+      "name": "国家标准",
       "group": "genre",
       "tags": [
-        "现象/趋势"
+        "国家标准"
       ],
-      "definition": "AI 正在带来的变化：新的使用方式、刚冒头的能力，以及对行业和社会的影响。"
+      "definition": "国家标准的制修订和实施进展，保留完整编号和版本年号。"
     },
     {
-      "slug": "industry",
-      "name": "行业动态",
+      "slug": "industry-standards",
+      "name": "行业标准",
       "group": "genre",
       "tags": [
-        "行业动态"
+        "行业标准"
       ],
-      "definition": "AI 圈的商业大事件：融资并购、高层变动、巨头合作与竞争格局变化。"
+      "definition": "按主管部门、行业代号和标准编号追踪行业标准。"
     },
     {
-      "slug": "policy",
-      "name": "政策监管",
+      "slug": "local-standards",
+      "name": "地方标准",
       "group": "genre",
       "tags": [
-        "政策/监管"
+        "地方标准"
       ],
-      "definition": "各国关于 AI 的法规立法、算力与模型出口管制，以及全球治理动向。"
+      "definition": "按行政区域、标准编号及版本追踪各地适用的地方标准。"
+    },
+    {
+      "slug": "standard-plans",
+      "name": "标准立项",
+      "group": "genre",
+      "tags": [
+        "标准立项"
+      ],
+      "definition": "主管部门公布的标准制修订计划及立项公告。"
+    },
+    {
+      "slug": "consultations",
+      "name": "征求意见",
+      "group": "genre",
+      "tags": [
+        "征求意见"
+      ],
+      "definition": "政策和标准草案的公开征求意见通知及截止日期。"
+    },
+    {
+      "slug": "standard-releases",
+      "name": "标准发布",
+      "group": "genre",
+      "tags": [
+        "标准发布"
+      ],
+      "definition": "标准的正式发布公告，另列实施日期。"
+    },
+    {
+      "slug": "standard-implementation",
+      "name": "标准实施",
+      "group": "genre",
+      "tags": [
+        "标准实施"
+      ],
+      "definition": "有明确依据的标准实施动态，区分计划实施日和实际生效状态。"
+    },
+    {
+      "slug": "standard-revisions",
+      "name": "标准修订",
+      "group": "genre",
+      "tags": [
+        "标准修订"
+      ],
+      "definition": "修订公告和替代关系，保留新旧版本及适用范围。"
+    },
+    {
+      "slug": "standard-withdrawals",
+      "name": "标准废止",
+      "group": "genre",
+      "tags": [
+        "标准废止"
+      ],
+      "definition": "有正式公告依据的废止或撤销及相应日期。"
+    },
+    {
+      "slug": "notices",
+      "name": "招标采购",
+      "group": "genre",
+      "tags": [
+        "招标采购"
+      ],
+      "definition": "采购需求、招标、流标与重新招标。"
+    },
+    {
+      "slug": "candidates",
+      "name": "候选公示",
+      "group": "genre",
+      "tags": [
+        "候选公示"
+      ],
+      "definition": "候选阶段的项目线索，待采购结果公告确认。"
     }
   ]
 }

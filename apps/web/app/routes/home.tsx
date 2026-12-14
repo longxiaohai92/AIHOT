@@ -8,6 +8,8 @@ import { pageReuse } from "../lib/page-reuse";
 import { filterKeep, filterParams, hasFeedFilters, itemListLd, listPath, pageMeta, readFilters, siteLd } from "../lib/seo";
 import { hotInNav } from "../components/shell/nav";
 import type { Screen } from "../components/shell/screens";
+import { webModules } from "../site-modules";
+import { Link } from "../lib/link";
 import { Timeline } from "../features/feed/Timeline";
 import { HotTopics } from "../features/feed/HotTopics";
 import { ActiveFilters, CategoryTabs, FeedBar, SearchField, TagClear } from "../features/feed/Filters";
@@ -56,19 +58,28 @@ export default function Home() {
   const shownTag = filters.tag ? displayTagIn(filters.tag, locale) : null;
   return (
     <div className="pb-6">
-      {/* Phones: the bar (精选 | 全部, filter, search), the filter in use, today's hot topics, the feed. */}
+      {/* Phones: the bar (精选 | 全部, filter, search), the active tag, category tabs, today's hot topics, the feed. */}
       <FeedBar base="/" category={filters.category} channel={filters.channel} />
-      <ActiveFilters base="/" category={filters.category} channel={filters.channel} tag={filters.tag} />
+      <ActiveFilters base="/" category={null} channel="all" tag={filters.tag} />
       <div className="lg:flex lg:items-center lg:gap-1.5">
         <h1 className="sr-only lg:not-sr-only lg:text-ui-heading-lg lg:font-semibold lg:leading-[1.3] lg:text-ink">
           {shownTag ? `#${shownTag}` : t("精选", "Top Picks")}
         </h1>
         {filters.tag && <TagClear base="/" tag={filters.tag} />}
       </div>
-      <div className="mb-5 mt-4 hidden items-center justify-between gap-4 lg:flex">
-        <CategoryTabs base="/" category={filters.category} channel={filters.channel} layoutId="home-cat-desk" className="min-w-0" />
-        <SearchField keep={filterKeep(filters)} />
+      <div className="mb-3 flex items-center justify-between gap-2 lg:mb-5 lg:mt-4 lg:gap-4">
+        <CategoryTabs base="/" category={filters.category} channel={filters.channel} layoutId="home-cat" className="min-w-0" />
+        <div className="hidden shrink-0 lg:block"><SearchField keep={filterKeep(filters)} /></div>
       </div>
+      {!hasFeedFilters(filters) && webModules().map(({ name, homeLinks }) => homeLinks && (
+        <div key={name} className="scrollbar-none -mt-2 mb-2 flex justify-between gap-2 overflow-x-auto lg:justify-start lg:gap-6 wide:hidden">
+          {homeLinks.map(({ to, icon: Icon, label }) => (
+            <Link key={to} to={to} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-ui-label font-medium text-accent">
+              <Icon size={16} />{t(label)}
+            </Link>
+          ))}
+        </div>
+      ))}
 
       {data.hot && hotInNav && <HotTopics entries={data.hot} />}
 
