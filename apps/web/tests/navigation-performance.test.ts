@@ -385,6 +385,20 @@ test('deep reading returns to its anchor, including folded dates',async()=>{
   }finally{await context.close();}
 });
 
+test('desktop sidebar exposes company watch and the original model tools',async()=>{
+  const context=await chrome.newContext({viewport:{width:1280,height:900}});
+  const page=await context.newPage();
+  try{
+    await visit(page,origin+'/');
+    const nav=page.getByRole('navigation',{name:'主导航'});
+    await expect(nav.getByRole('link',{name:'模型榜',exact:true})).toHaveAttribute('href','https://aihot.news/leaderboard');
+    await expect(nav.getByRole('link',{name:'重置监控',exact:true})).toHaveAttribute('href','https://aihot.news/codex-reset');
+    await nav.getByRole('link',{name:'友商追踪',exact:true}).click();
+    await expect(page).toHaveURL(origin+'/watch');
+    await expect(page.getByRole('heading',{name:'友商追踪',level:1})).toBeVisible();
+  }finally{await context.close();}
+});
+
 test('watch combines company and announcement stage and keeps the two external tools reachable',async()=>{
   const context=await safari.newContext({viewport:{width:390,height:844}});
   const page=await context.newPage();
@@ -393,6 +407,8 @@ test('watch combines company and announcement stage and keeps the two external t
     await visit(page,origin+'/?category=patents&utm_source=newsletter');
     await expect(entry).toHaveCount(0);
     await visit(page,origin+'/?utm_source=newsletter&from=reader');
+    const tabs=page.getByRole('navigation',{name:'底部导航'});
+    await expect(tabs.getByRole('link',{name:'模型榜',exact:true})).toHaveAttribute('href','https://aihot.news/leaderboard');
     await entry.click();
     await page.getByRole('link',{name:'同方威视',exact:true}).click();
     await page.getByRole('link',{name:'发明授权',exact:true}).click();
