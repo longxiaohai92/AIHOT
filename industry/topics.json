@@ -8,12 +8,12 @@
     {
       "key": "field",
       "name": "应用场景",
-      "blurb": "按产品方向和应用场景查看项目进展"
+      "blurb": "按研究方向、产品类型和应用场景跟踪进展"
     },
     {
       "key": "genre",
       "name": "公告与进展",
-      "blurb": "分开查阅发明申请公开、授权、采购结果与产品进展"
+      "blurb": "按采购、专利、产品、研究资料和标准阶段查阅"
     }
   ],
   "topics": [
@@ -255,7 +255,7 @@
       "tags": [
         "X射线安检"
       ],
-      "definition": "X 射线安检设备的产品与项目更新。"
+      "definition": "X 射线安检图像研究、设备、项目与相关标准。"
     },
     {
       "slug": "ct",
@@ -303,6 +303,87 @@
       "definition": "场馆、医院及公共机构安检项目。"
     },
     {
+      "slug": "xray-models",
+      "name": "安检图像模型",
+      "group": "field",
+      "tags": [
+        "安检图像模型"
+      ],
+      "definition": "X 光安检图像模型的研究论文和公开技术报告。"
+    },
+    {
+      "slug": "model-training",
+      "name": "模型训练",
+      "group": "field",
+      "tags": [
+        "模型训练"
+      ],
+      "definition": "以 X 光安检图像模型训练为主题的研究动态。"
+    },
+    {
+      "slug": "data-augmentation",
+      "name": "数据增强",
+      "group": "field",
+      "tags": [
+        "数据增强"
+      ],
+      "definition": "X 光安检图像数据增强方向的研究动态。"
+    },
+    {
+      "slug": "image-quality",
+      "name": "成像质量",
+      "group": "field",
+      "tags": [
+        "成像质量"
+      ],
+      "definition": "X 光安检成像质量相关研究、产品与标准。"
+    },
+    {
+      "slug": "metal-detector-gates",
+      "name": "金属探测门",
+      "group": "field",
+      "tags": [
+        "金属探测门"
+      ],
+      "definition": "金属探测门相关研究、产品与标准。"
+    },
+    {
+      "slug": "millimeter-wave",
+      "name": "毫米波门",
+      "group": "field",
+      "tags": [
+        "毫米波门"
+      ],
+      "definition": "毫米波安检门相关研究、产品与标准。"
+    },
+    {
+      "slug": "terahertz",
+      "name": "太赫兹门",
+      "group": "field",
+      "tags": [
+        "太赫兹门"
+      ],
+      "definition": "太赫兹安检门相关研究、产品与标准。"
+    },
+    {
+      "slug": "desktop-liquid",
+      "name": "台式液检",
+      "group": "field",
+      "tags": [
+        "台式液检"
+      ],
+      "definition": "台式液体安检设备的研究、产品与标准。"
+    },
+    {
+      "slug": "explosives-screening",
+      "name": "炸检",
+      "group": "field",
+      "tags": [
+        "炸检"
+      ],
+      "definition": "炸检设备的研究、产品与标准公告。"
+    },
+    {
       "slug": "applications",
       "name": "发明公开",
       "group": "genre",
@@ -348,13 +429,130 @@
       "definition": "客户试点、交付、上线及验收。"
     },
     {
+      "slug": "research",
+      "name": "技术前沿",
+      "group": "genre",
+      "tags": [
+        "技术前沿"
+      ],
+      "definition": "智能安检领域的论文、预印本和厂商技术报告，按本次公开的版本与日期追踪。"
+    },
+    {
+      "slug": "papers",
+      "name": "论文",
+      "group": "genre",
+      "tags": [
+        "论文"
+      ],
+      "definition": "有正式期刊或会议发表记录的智能安检论文。"
+    },
+    {
+      "slug": "preprints",
+      "name": "预印本",
+      "group": "genre",
+      "tags": [
+        "预印本"
+      ],
+      "definition": "按公开版本跟踪预印本，另行核对正式发表记录。"
+    },
+    {
+      "slug": "vendor-reports",
+      "name": "厂商技术报告",
+      "group": "genre",
+      "tags": [
+        "厂商技术报告"
+      ],
+      "definition": "厂商公开的技术报告，区分厂商自述和独立验证。"
+    },
+    {
       "slug": "standards",
       "name": "政策标准",
       "group": "genre",
       "tags": [
         "政策标准"
       ],
-      "definition": "安检与安防行业的政策、标准和意见征集。"
+      "definition": "跟踪安检安防政策和国家、行业、地方标准，区分适用地区、版本及征求意见、发布、实施等阶段。"
+    },
+    {
+      "slug": "national-standards",
+      "name": "国家标准",
+      "group": "genre",
+      "tags": [
+        "国家标准"
+      ],
+      "definition": "国家标准的制修订和实施进展，保留完整编号和版本年号。"
+    },
+    {
+      "slug": "industry-standards",
+      "name": "行业标准",
+      "group": "genre",
+      "tags": [
+        "行业标准"
+      ],
+      "definition": "按主管部门、行业代号和标准编号追踪行业标准。"
+    },
+    {
+      "slug": "local-standards",
+      "name": "地方标准",
+      "group": "genre",
+      "tags": [
+        "地方标准"
+      ],
+      "definition": "按行政区域、标准编号及版本追踪各地适用的地方标准。"
+    },
+    {
+      "slug": "standard-plans",
+      "name": "标准立项",
+      "group": "genre",
+      "tags": [
+        "标准立项"
+      ],
+      "definition": "主管部门公布的标准制修订计划及立项公告。"
+    },
+    {
+      "slug": "consultations",
+      "name": "征求意见",
+      "group": "genre",
+      "tags": [
+        "征求意见"
+      ],
+      "definition": "政策和标准草案的公开征求意见通知及截止日期。"
+    },
+    {
+      "slug": "standard-releases",
+      "name": "标准发布",
+      "group": "genre",
+      "tags": [
+        "标准发布"
+      ],
+      "definition": "标准的正式发布公告，另列实施日期。"
+    },
+    {
+      "slug": "standard-implementation",
+      "name": "标准实施",
+      "group": "genre",
+      "tags": [
+        "标准实施"
+      ],
+      "definition": "有明确依据的标准实施动态，区分计划实施日和实际生效状态。"
+    },
+    {
+      "slug": "standard-revisions",
+      "name": "标准修订",
+      "group": "genre",
+      "tags": [
+        "标准修订"
+      ],
+      "definition": "修订公告和替代关系，保留新旧版本及适用范围。"
+    },
+    {
+      "slug": "standard-withdrawals",
+      "name": "标准废止",
+      "group": "genre",
+      "tags": [
+        "标准废止"
+      ],
+      "definition": "有正式公告依据的废止或撤销及相应日期。"
     },
     {
       "slug": "notices",

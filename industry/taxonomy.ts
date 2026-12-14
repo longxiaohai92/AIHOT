@@ -6,18 +6,22 @@ export const CATEGORIES = [
   { key: "patents", tagColor: "indigo", label: "发明专利", feedLabel: "发明专利", section: "发明专利", guide: "本次有公告号和日期的发明申请公开、授权公告，或有正式依据的法律状态变化。公开不等于授权，按专利文献所载申请人或权利人归属。" },
   { key: "products", tagColor: "green", label: "产品动态", feedLabel: "产品动态", section: "产品动态", guide: "新发布或升级的安检安防产品、平台、认证。厂商声明注明来源，产品介绍与现场交付分开。" },
   { key: "projects", tagColor: "orange", label: "项目落地", feedLabel: "项目落地", section: "项目落地", guide: "有具体客户或场景支撑的试点、交付、上线、验收及扩容，区分试用与规模部署。仅有中标结果仍归中标成交。" },
-  { key: "standards", tagColor: "violet", label: "政策标准", feedLabel: "政策标准", section: "政策标准", guide: "直接影响产品准入、测试或验收的标准、监管要求及意见征集，区分草案、发布与实施。" },
+  { key: "research", tagColor: "blue", label: "技术前沿", feedLabel: "技术前沿", section: "技术前沿", guide: "智能安检领域公开的新研究或实质更新，含论文、预印本与厂商技术报告。记录研究方向、出处和版本，不限企业名录。专利公告、产品发布和项目交付各归原类。" },
+  { key: "standards", tagColor: "violet", label: "政策标准", feedLabel: "政策标准", section: "政策标准", guide: "影响安检安防产品准入、测试或验收的监管要求及国家标准、行业标准、地方标准。核对适用地区、完整编号、版本和当次阶段，分开记录征求意见、发布与实施。" },
   { key: "industry", tagColor: "purple", label: "行业观察", feedLabel: "行业观察", section: "行业观察", guide: "相关采购需求、候选公示、废标，影响研发的合作、业务变化及有证据的分析。非结果公告不得标记中标。", commentary: true },
 ] as const;
 
 export const RELEASE: { category: string; tag: string; unit: string } | null = { category: "patents", tag: "发明授权", unit: "项发明授权" };
 export const PLAIN_TERMS: readonly string[] = ["ai", "api", "ct", "sdk", "p0", "p1", "p2", "cn", "gb", "pct"];
-export const ITEM_TYPES = ["procurement_result", "invention_patent", "product_launch", "project_delivery", "policy_standard", "industry_event", "opinion_analysis"] as const;
-export const CATEGORY_TAGS = ["中标成交", "发明专利", "产品动态", "项目落地", "政策标准", "行业观察"] as const;
+export const ITEM_TYPES = ["procurement_result", "invention_patent", "product_launch", "project_delivery", "technical_research", "policy_standard", "industry_event", "opinion_analysis"] as const;
+export const CATEGORY_TAGS = ["中标成交", "发明专利", "产品动态", "项目落地", "技术前沿", "政策标准", "行业观察"] as const;
 export const TOPIC_TAGS = [
   "发明公开", "发明授权", "中标结果", "成交结果", "联合体", "设备租赁", "招标采购", "候选公示",
-  "产品发布", "产品认证", "试点", "项目验收", "标准发布", "轨道交通", "民航机场", "海关口岸", "公共场馆",
+  "产品发布", "产品认证", "试点", "项目验收", "轨道交通", "民航机场", "海关口岸", "公共场馆",
   "智慧安防", "X射线安检", "CT安检", "液体安检", "人体安检", "集中判图", "边缘部署", "人包关联",
+  "安检图像模型", "模型训练", "数据增强", "成像质量", "金属探测门", "毫米波门", "太赫兹门", "台式液检", "炸检",
+  "论文", "预印本", "厂商技术报告", "国家标准", "行业标准", "地方标准",
+  "标准立项", "征求意见", "标准发布", "标准实施", "标准修订", "标准废止",
 ] as const;
 export const ENTITY_TAGS = COMPANIES.map(c => c.name);
 export const TAG_SYNONYMS: Readonly<Record<string, string>> = {
@@ -26,6 +30,12 @@ export const TAG_SYNONYMS: Readonly<Record<string, string>> = {
   "新品发布": "产品发布", "产品升级": "产品动态", "交付": "项目落地", "验收": "项目验收",
   "政策法规": "政策标准", "轨交": "轨道交通", "地铁": "轨道交通", "机场": "民航机场",
   "X光安检": "X射线安检", "x射线安检": "X射线安检", "ct安检": "CT安检", "边缘判图": "边缘部署",
+  "x光安检": "X射线安检", "x 光安检": "X射线安检", "x 射线安检": "X射线安检",
+  "模型": "安检图像模型", "训练": "模型训练", "图像质量": "成像质量",
+  "金属安检门": "金属探测门", "毫米波安检门": "毫米波门", "太赫兹安检门": "太赫兹门", "台式液体安检": "台式液检",
+  "学术论文": "论文", "期刊论文": "论文", "会议论文": "论文", "preprint": "预印本",
+  "国标": "国家标准", "行标": "行业标准", "地标": "地方标准",
+  "标准征求意见": "征求意见", "标准生效": "标准实施",
   ...Object.fromEntries(COMPANIES.flatMap(c => [c.legal, ...c.aliases].map(alias => [alias.toLowerCase(), c.name]))),
 };
 export const TAG_DISPLAY: Readonly<Record<string, string | null>> = {};

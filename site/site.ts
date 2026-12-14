@@ -27,7 +27,7 @@ export const SITE = {
   /** 行业词，用于导航和报头，如“智能安检日报”。 */
   subject: "智能安检",
   /** 首页的完整标题（浏览器标签、搜索结果）。 */
-  homeTitle: "智能安检热点 · 友商动态、中标公告与发明专利",
+  homeTitle: "智能安检热点 · 技术前沿、标准追踪与友商动态",
   /** 主题目录页（/topics）的标题。 */
   topicsTitle: "智能安检专题 · 按企业、业务方向和事件类型追踪进展",
   /** 反馈表单输入框里的示例。 */
@@ -37,13 +37,13 @@ export const SITE = {
   /** 反馈表单邮箱框里的提示。 */
   feedbackEmailHint: "留下邮箱，我们可以回信联系你",
   /** 一句话介绍：搜索引擎、分享卡片、RSS、llms.txt 会用。 */
-  description: `追踪智能安检与安防企业的中标成交、发明专利和产品落地进展，附原文链接与研发建议。${EDITION_WHEN.daily} 发布日报。`,
+  description: `跟踪智能安检技术、国家标准、行业标准和地方标准，以及友商的中标成交、发明专利和产品落地进展，附原文与研发建议。${EDITION_WHEN.daily} 发布日报。`,
   /** llms.txt 里一句话介绍下面的一段详细介绍（选填）。 */
-  llmsIntro: "收录范围从 2026 年起。引用时请标明来源和公告日期，区分中标候选与正式结果、发明申请公开与授权公告。研发优先级是编辑建议，不能作为企业事实引用。",
+  llmsIntro: "动态从 2026 年起，标准追踪保留此前发布的相关版本以便核对。引用时请标明来源和公告日期，区分中标候选与正式结果、发明申请公开与授权公告。研发优先级是编辑建议，不能作为企业事实引用。",
   /** 一行小字：分享图、海报下方。 */
   tagline: "跟踪智能安检产品、专利与项目进展",
   /** 搜索引擎读到的关键词（首页结构化数据）。 */
-  keywords: ["智能安检", "安防行业动态", "安检设备中标", "安检发明专利", "轨道交通安检", "民航安检", "安检产品研发"] as string[],
+  keywords: ["智能安检", "安防行业动态", "安检设备中标", "安检发明专利", "轨道交通安检", "民航安检", "安检产品研发", "安检标准", "智能安检技术"] as string[],
   /**
    * 搜索引擎站长平台的网站验证（选填）：meta 名 → 平台给的验证码，放在首页的 head 里。
    * 比如 "baidu-site-verification": "codeva-…"、"msvalidate.01": "…"。验证通过后也要留着，平台会定期复查。
@@ -70,7 +70,7 @@ export const SITE = {
   /** 对外联系邮箱（选填）：llms.txt 和给 Agent 的使用说明里会写。 */
   contactEmail: null as string | null,
   /** 关于页底部的一行小字（选填）。 */
-  footerNote: "收录范围从 2026 年起。请以公告原文及后续更正为准。",
+  footerNote: "动态从 2026 年起，标准追踪保留此前发布的相关版本以便核对。请以公告原文及后续更正为准。",
   /** 中国大陆网站的 ICP 备案号（选填），填了就显示在侧栏底部和“我的”页底部，并链接到工信部备案系统。 */
   icp: null as string | null,
   /** 中国大陆网站的公安备案信息（选填），填了显示在侧栏底部和“我的”页底部。 */
@@ -156,7 +156,7 @@ export const ABOUT = {
   /** 大标题：第一行正常颜色，第二行强调色。 */
   headline: ["谁拿下了项目？", "哪些变化值得研发跟进？"] as [string, string],
   /** 标题下面的一段话。{sources} 会换成实时的信源数（两边自动加空格，所以 {sources} 两边不写空格）；统计没取到时换成 sourcesFallback。 */
-  lead: `${SITE.name} 从{sources}个公开信源整理智能安检与安防动态。按企业查中标结果和发明专利，按项目看从签约到验收的进展。`,
+  lead: `${SITE.name} 从{sources}个公开信源整理智能安检与安防动态。按技术方向看研究进展，按编号核对标准版本，按企业查中标、发明和交付。`,
   sourcesFallback: "多",
   /** 信源河动画下面的四个环节。 */
   steps: {
@@ -244,10 +244,10 @@ export const COMMUNITY_FEEDS: { dev: string[]; hn: string[] } = {
 /** 各页分享图（/og/pages/*.png）上的文字。主题目录页的那张按主题数自动生成。 */
 export const CARDS: Record<string, { kicker: string; title: string; subtitle: string; accent?: "hot" | "amber" }> = {
   site: { kicker: subjectAfter("每日", "精选"), title: SITE.tagline, subtitle: SITE.description },
-  all: { kicker: subjectAfter("全部", "动态"), title: "从公告查到企业和项目", subtitle: "按时间浏览安检与安防动态，可筛选中标成交、发明专利和产品动态。" },
+  all: { kicker: subjectAfter("全部", "动态"), title: "从技术和标准查到企业和项目", subtitle: "按时间浏览安检与安防动态，可筛选技术前沿、政策标准、中标成交、发明专利和产品动态。" },
   hot: { kicker: "热点榜", title: "过去 48 小时的安检热点", subtitle: "热度反映公开信源的关注程度，与产品研发优先级分别判断。", accent: "hot" },
   daily: { kicker: withSubject("日报"), title: subjectAfter(`每天 ${spokenTime(EDITION_TIMES.daily)}，一份读得完的`, "日报"), subtitle: `${subjectAfter("前一天值得关注的", "动态")}。` },
-  weekly: { kicker: withSubject("周报"), title: "这周有哪些进展值得跟进？", subtitle: "重点企业动态、采购结果、发明专利和研发建议。" },
+  weekly: { kicker: withSubject("周报"), title: "这周有哪些进展值得跟进？", subtitle: "技术进展、标准变更、友商动态和研发建议。" },
   monthly: { kicker: withSubject("月报"), title: "本月安检行业回顾", subtitle: "回看产品发布、项目交付、专利与标准变化。" },
   about: { kicker: "关于", title: `关于 ${SITE.name}`, subtitle: SITE.description },
   terms: { kicker: "使用规则", title: `${SITE.name} 使用规则`, subtitle: "网页、API、RSS 与 MCP 的使用范围。" },

@@ -70,12 +70,16 @@ export default function Home() {
       <div className="mb-3 flex items-center justify-between gap-2 lg:mb-5 lg:mt-4 lg:gap-4">
         <CategoryTabs base="/" category={filters.category} channel={filters.channel} layoutId="home-cat" className="min-w-0" />
         <div className="hidden shrink-0 lg:block"><SearchField keep={filterKeep(filters)} /></div>
-        {!hasFeedFilters(filters) && webModules().map(({ name, homeLink }) => homeLink && (
-          <Link key={name} to={homeLink.to} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-ui-label font-medium text-accent wide:hidden">
-            <homeLink.icon size={16} />{t(homeLink.label)}
-          </Link>
-        ))}
       </div>
+      {!hasFeedFilters(filters) && webModules().map(({ name, homeLinks }) => homeLinks && (
+        <div key={name} className="scrollbar-none -mt-2 mb-2 flex justify-between gap-2 overflow-x-auto lg:justify-start lg:gap-6 wide:hidden">
+          {homeLinks.map(({ to, icon: Icon, label }) => (
+            <Link key={to} to={to} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-ui-label font-medium text-accent">
+              <Icon size={16} />{t(label)}
+            </Link>
+          ))}
+        </div>
+      ))}
 
       {data.hot && hotInNav && <HotTopics entries={data.hot} />}
 

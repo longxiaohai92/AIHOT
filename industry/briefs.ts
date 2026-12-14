@@ -5,11 +5,12 @@ type Category = (typeof CATEGORIES)[number]["key"];
 type Ratings = readonly [sig: number, nov: number, cred: number, reson: number, act: number];
 
 // 对应 prompts/selection-score.md 的五维权重。此处的行业观察只收录实际事件，不含观点分析。
-const weights: Record<Category, Ratings> = {
+export const BRIEF_WEIGHTS: Readonly<Record<Category, Ratings>> = {
   awards: [3, 2, 2, 2, 1],
   patents: [5, 3, 1, 0, 1],
   products: [2, 2, 1, 2, 3],
   projects: [1, 2, 1, 2, 4],
+  research: [3, 2, 2, 1, 2],
   standards: [1, 1, 1, 3, 4],
   industry: [3, 1, 2, 4, 0],
 };
@@ -147,5 +148,5 @@ const reviewed: readonly Brief[] = [
 
 export const BRIEFS: readonly (Brief & { score: number })[] = reviewed.map(brief => ({
   ...brief,
-  score: brief.ratings.reduce((sum, value, index) => sum + value * weights[brief.category][index]!, 0),
+  score: brief.ratings.reduce((sum, value, index) => sum + value * BRIEF_WEIGHTS[brief.category][index]!, 0),
 }));

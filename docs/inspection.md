@@ -13,9 +13,18 @@
 | 产品与项目交付 | [海康睿影](https://www.hikrayin.com/news-events/)、[上海东影](https://www.eastimagesecurity.com/Company-News-ic262224.html)、[欧必翼](https://www.obethz.com/front/web/news.index)、[运通智能](https://www.grgintech.com/company-news/) | 4 个企业新闻列表，初始间隔 4 小时。企业文章能证明其公开表述，现场验收另查客户公告。其余 12 家尚无独立启用的新闻列表。 |
 | 发明公告 | 先按完整申请人检索 [Google Patents](https://patents.google.com/)，再回到[国家知识产权局](https://epub.cnipa.gov.cn/)核对文献号和日期 | 4 组中国发明检索配置覆盖全部主体，含运通智能旧称。检索接口没有获得稳定性验证，默认停用。官方公告由 `cnipa-notices` 接收外部报送。没有自动接入国家知识产权局。 |
 | 补录与更正 | 采购人、招标代理机构、[深交所](https://www.szse.cn/)或[巨潮资讯](https://www.cninfo.com.cn/)的公告原文 | `procurement-notices`、`listed-disclosures` 接收外部报送。合并转载，核对更正、取消、额度变化与主体变更。 |
-| 政策标准 | 先核对发文单位、标准编号、发布与实施日期，关注影响准入和验收的变更 | 已有分类与评审规则，尚未配置专用自动源。 |
+| 技术前沿 | [arXiv 检索接口](https://info.arxiv.org/help/api/user-manual.html)的公开预印本，附作者和原文 | `arxiv-screening` 以 Atom 检索 X 射线安检、行包检查、金属探测门、毫米波、太赫兹、液检与炸检领域的英文材料。按首次提交时间排序，最多取 40 条，标题或摘要还需命中安检短语。模型、训练、增强和成像质量作为阅读方向。会议录用和产品交付另查原文。 |
+| 行业标准征求意见 | [中国民航局意见征集](https://www.caac.gov.cn/HDJL/YJZJ/) | `caac-screening-drafts` 先按安检标题筛选。征求意见稿标注截止时间，正式发布后另行核实编号、效力和实施日期。标题未提安检的合并征求意见可能漏报。 |
+| 标准公告批次 | [国家标准委公告目录](https://std.sacinfo.org.cn/index.htm)、[北京市市场监管局](https://scjgj.beijing.gov.cn/zwxx/gs/dfbzgg/) | `sac-standard-notices` 读取全国国标、行标和地标三个栏目，`beijing-standard-notices` 读取北京公告。两者用 `isolated` 保存批次线索，不进入精选和热榜。公告可能分多页或仅附文件，不能据批次标题认定具体标准变更。 |
+| 标准题录 | [国家标准全文公开系统](https://openstd.samr.gov.cn/)、[行业标准平台](https://hbba.sacinfo.org.cn/)、[地方标准平台](https://dbba.sacinfo.org.cn/) | 核验每项标准的编号、年份、适用地区、代替关系、实施和废止日期。按国标、行标、地标分别使用 `gb-screening-standards`、`hb-screening-standards`、`db-screening-standards` 外部报送，只接受预设官方路径。 |
 
-[信源清单](../industry/sources.json)内共 12 个待实机试抓的网页列表、4 个默认停用的检索源、3 个报送入口。单篇网页能查到不代表可以持续自动采集。栏目可能改版、只返回首页或在浏览器中加载。暂不将转载聚合站、公众号搬运稿、无日期产品页当成自动更新依据。
+[信源清单](../industry/sources.json)内共 15 个网页列表（含 2 个单独归档的公告源）、1 个 Atom 检索源、4 个默认停用的专利检索源、6 个报送入口。上述新增列表和 Atom 源均须在运行环境实机试抓。单篇网页能查到不代表可以持续自动采集。栏目可能改版、只返回首页或在浏览器中加载。暂不将转载聚合站、公众号搬运稿、无日期产品页当成自动更新依据。
+
+### 版本核对
+
+[标准台账](../industry/standards.ts)保存人工核实的版本。早于 2026 年的现行标准用于对照。批次公告日期、标准发布日期和实施日期含义不同，地方标准需保留发布辖区。新版已发布但仍待实施时，保留旧版记录。没有在检索首页找到某一版，不足以判定废止。
+
+`--standards` 单次只读[国家标准全文公开系统的 GB 15208 系列检索首页](https://openstd.samr.gov.cn/bzgk/std/std_list?p.p1=0&p.p2=%E5%BE%AE%E5%89%82%E9%87%8FX%E5%B0%84%E7%BA%BF%E5%AE%89%E5%85%A8%E6%A3%80%E6%9F%A5%E8%AE%BE%E5%A4%87&p.p90=circulation_date&p.p91=desc)。它按中文标准编号比对名称、状态、发布日期和实施日期，输出未收录版本和变化，不写数据库、不修改台账、不触发推送。缺列、日期异常或无可用题录会报错。其他系列、行标和地标需结合公告批次到对应平台复核。收集到新条目后，先核对官方原文，再分别更新台账和按需报送动态。报送不会自动改写台账。
 
 ### 归属与日期
 
@@ -56,7 +65,9 @@
 
 ```bash
 COLLECT_ENABLED=true node --env-file=.env scripts/check-inspection.ts --live ccgp-dfgg-zbgg airchina-results hikrayin-news
+COLLECT_ENABLED=true node --env-file=.env scripts/check-inspection.ts --live arxiv-screening caac-screening-drafts sac-standard-notices beijing-standard-notices
+COLLECT_ENABLED=true node --env-file=.env scripts/check-inspection.ts --standards
 ```
 
-4. 专利检索源先逐组试抓并对照已知文献，核实返回字段和共同申请人的覆盖情况。若服务授权、可用性或数据质量不满足要求，维持停用，改用已获授权的数据服务或人工核实后走[外部报送](sources.md#外部推送接口)。按实际来源选用 3 个预设 ID 之一，携带原始链接和公告日期。只接受各自配置的来源路径。缺少 `INGEST_TOKEN` 或未放开采集时不能报送。
+4. 专利检索源先逐组试抓并对照已知文献，核实返回字段和共同申请人的覆盖情况。若服务授权、可用性或数据质量不满足要求，维持停用，改用已获授权的数据服务或人工核实后走[外部报送](sources.md#外部推送接口)。按实际来源选用 3 个预设 ID 之一，携带原始链接和公告日期。标准题录使用上表列出的另外 3 个 ID。只接受各自配置的来源路径。缺少 `INGEST_TOKEN` 或未放开采集时不能报送。
 5. 确认模型、预算和域名后再将实际部署环境中的 `COLLECT_ENABLED` 和 `MODEL_CALLS_ENABLED` 设为 `true`。检查最新动态、同一企业的申请公开与授权分栏、分包金额和周报建议。历史回灌不会变成今日热点。保持对外推送关闭，除非另有授权。

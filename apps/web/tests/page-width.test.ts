@@ -56,6 +56,10 @@ after(async () => { await chrome?.close(); await safari?.close(); await web?.sto
 
 /** Each page with what widened it: a report's long lead, and the home list with its reading group open. */
 const PAGES: Array<{ path: string; ready: (page: Page, width: number) => Promise<void> }> = [
+  ...["research", "standards"].map(path => ({
+    path: "/" + path,
+    ready: async (page: Page) => { await expect(page.locator("main article").first()).toBeVisible(); },
+  })),
   ...["daily", "weekly", "monthly"].map((kind) => ({
     path: `/${kind}`,
     ready: async (page: Page) => {

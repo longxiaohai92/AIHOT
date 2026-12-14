@@ -1,5 +1,5 @@
 {
-  "$comment": "按北京时间从 2026-01-01 起。采购列表按标题筛选，企业动态按实际主体归属。专利检索接口须试抓后再启用，external 仅接收报送。详见 docs/inspection.md。",
+  "$comment": "按北京时间从 2026-01-01 起。安检预印本与征求意见按关键词筛选。综合标准批次独立存档，须核实题录后报送。专利检索接口须试抓后再启用，external 仅接收报送。详见 docs/inspection.md。",
   "sources": [
     {
       "id": "ccgp-dfgg-zbgg",
@@ -562,6 +562,164 @@
       "participation_mode": "editorial",
       "interval_minutes": 1440,
       "tags": ["企业动态", "外部报送"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "arxiv-screening",
+      "name": "arXiv（安检技术预印本）",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://export.arxiv.org/api/query?search_query=all%3A%22x-ray+security+inspection%22+OR+all%3A%22x-ray+baggage%22+OR+all%3A%22x-ray+security+screening%22+OR+all%3A%22security+x-ray%22+OR+all%3A%22baggage+screening%22+OR+all%3A%22luggage+screening%22+OR+all%3A%22prohibited+item+detection%22+OR+all%3A%22prohibited+items+detection%22+OR+all%3A%22walk-through+metal+detector%22+OR+all%3A%22walk+through+metal+detector%22+OR+all%3A%22millimeter-wave+security%22+OR+all%3A%22millimeter+wave+security%22+OR+all%3A%22terahertz+security%22+OR+all%3A%22liquid+security+screening%22+OR+all%3A%22liquid+explosive+detection%22+OR+all%3A%22explosive+trace+detection%22+OR+all%3A%22trace+explosives+detection%22&sortBy=submittedDate&sortOrder=descending&max_results=40",
+        "allowUrlPrefixes": ["https://arxiv.org/abs/"],
+        "itemUrlPrefixRewrite": {
+          "from": "http://arxiv.org/abs/",
+          "to": "https://arxiv.org/abs/"
+        },
+        "ingestNoiseFilter": {
+          "requireAny": ["x-ray security inspection", "x-ray baggage", "x-ray security screening", "security x-ray", "baggage screening", "luggage screening", "prohibited item detection", "prohibited items detection", "walk-through metal detector", "walk through metal detector", "millimeter-wave security", "millimeter wave security", "terahertz security", "liquid security screening", "liquid explosive detection", "explosive trace detection", "trace explosives detection"]
+        },
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 12
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T2",
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": ["技术前沿", "预印本"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "sac-standard-notices",
+      "name": "国家标准委（国标、行标、地标公告批次）",
+      "kind": "web_list",
+      "config": {
+        "url": "https://std.sacinfo.org.cn/index.htm",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='showMainInfo?']",
+        "publishedAtRegex": "(20\\d{2}-\\d{2}-\\d{2})",
+        "allowUrlPrefixes": ["https://std.sacinfo.org.cn/PCNoc/showMainInfo?", "https://std.sacinfo.org.cn/PCNocHb/showMainInfo?", "https://std.sacinfo.org.cn/PCNocDb/showMainInfo?"],
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 30
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "isolated",
+      "interval_minutes": 1440,
+      "tags": ["政策标准", "备案公告"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "beijing-standard-notices",
+      "name": "北京市场监管局（地方标准公告批次）",
+      "kind": "web_list",
+      "config": {
+        "url": "https://scjgj.beijing.gov.cn/zwxx/gs/dfbzgg/",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.html']",
+        "publishedAtRegex": "(20\\d{2}-\\d{2}-\\d{2})",
+        "allowUrlPrefixes": ["https://scjgj.beijing.gov.cn/zwxx/gs/dfbzgg/20", "https://scjgj.beijing.gov.cn/zwxx/gs/20"],
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 6
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "isolated",
+      "interval_minutes": 1440,
+      "tags": ["政策标准", "地方标准", "北京"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "caac-screening-drafts",
+      "name": "中国民航局（安检意见征集）",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.caac.gov.cn/HDJL/YJZJ/",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.html']",
+        "publishedAtRegex": "(20\\d{2}-\\d{2}-\\d{2})",
+        "allowUrlPrefixes": ["https://www.caac.gov.cn/HDJL/YJZJ/20"],
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 6
+        },
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安全检查", "航空安保", "安全保卫", "行李检查", "禁限带", "禁运物品", "禁止携带", "限制携带", "金属探测门", "毫米波人体", "太赫兹人体", "液态物品检查", "液体检查", "爆炸物探测", "爆炸物检测"]
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 720,
+      "tags": ["政策标准", "征求意见", "民航机场"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "gb-screening-standards",
+      "name": "国家标准（安检题录核验）",
+      "kind": "external",
+      "config": {
+        "allowUrlPrefixes": ["https://openstd.samr.gov.cn/bzgk/std/newGbInfo", "https://std.samr.gov.cn/gb/search/gbDetailed"],
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": ["政策标准", "国家标准", "外部报送"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "hb-screening-standards",
+      "name": "行业标准（安检题录核验）",
+      "kind": "external",
+      "config": {
+        "allowUrlPrefixes": ["https://std.samr.gov.cn/hb/search/stdHBDetailed", "https://std.samr.gov.cn/hb/search/stdHBDetailedCNF", "https://www.caac.gov.cn/XXGK/XXGK/BZGF/HYBZ/", "https://ywtb.mps.gov.cn/gabzh/portal/"],
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": ["政策标准", "行业标准", "外部报送"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "db-screening-standards",
+      "name": "地方标准（安检题录核验）",
+      "kind": "external",
+      "config": {
+        "allowUrlPrefixes": ["https://std.samr.gov.cn/db/search/stdDBDetailed", "https://std.samr.gov.cn/db/search/stdDBDetailedCNF", "https://scjgj.beijing.gov.cn/zwxx/gs/dfbzgg/"],
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": ["政策标准", "地方标准", "外部报送"],
       "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false

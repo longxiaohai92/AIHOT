@@ -439,3 +439,38 @@ test('watch combines company and announcement stage and keeps the two external t
     await expect(page.locator('main a[href="https://aihot.news/codex-reset"]')).toBeVisible();
   }finally{await context.close();}
 });
+
+test('research and standards stay accessible and filter separate evidence types', async () => {
+  const context = await safari.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  try {
+    await visit(page, origin + '/');
+    await page.locator('main a[href="/research"]').click();
+    await expect(page).toHaveURL(origin + '/research');
+    await page.getByRole('tab', { name: '数据增强', exact: true }).click();
+    const rows = page.locator('main article');
+    await expect(rows.first()).toBeVisible();
+    for (const text of await rows.allTextContents()) {
+      assert.match(text, /数据增强/);
+      assert.match(text, /参考评分/);
+    }
+    await page.getByRole('tab', { name: '台式液检', exact: true }).click();
+    await expect(rows.first()).toContainText('台式液检');
+    await expect(page.getByRole('tab', { name: '数据增强' })).toHaveCount(0);
+    await visit(page, origin + '/more');
+    await page.locator('main a[href="/standards"]').click();
+    await expect(page).toHaveURL(origin + '/standards');
+    await page.getByLabel('搜索标准').fill('gb 15208.2');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'GB 15208.2-2026' }).first()).toContainText('2027-09-01');
+    await page.getByLabel('搜索标准').fill('');
+    await page.getByRole('tab', { name: /^地标/ }).click();
+    await page.getByLabel('适用地区').selectOption({ label: '湖南' });
+    await expect(rows.first()).toContainText('DB43/T');
+    await expect(rows.filter({ hasText: '北京' })).toHaveCount(0);
+    await page.getByRole('tab', { name: /^行标/ }).click();
+    await expect(page.getByLabel('适用地区')).toHaveCount(0);
+    await expect(rows.first()).toBeVisible();
+    await expect(rows.filter({ hasText: 'GA/T 2408-2026' })).toHaveCount(0);
+  } finally { await context.close(); }
+});
