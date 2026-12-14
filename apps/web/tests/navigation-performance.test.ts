@@ -412,6 +412,7 @@ test('watch combines company and announcement stage and keeps the two external t
     const entry=page.locator('main a[href="/watch"]');
     await visit(page,origin+'/?category=patents&utm_source=newsletter');
     await expect(entry).toHaveCount(0);
+    await expect(page.locator('main article').first().getByLabel('AI 评分 80 分')).toBeVisible();
     await expect(page.getByRole('link',{name:'发明专利',exact:true})).toHaveAttribute('aria-current','page');
     await visit(page,origin+'/?utm_source=newsletter&from=reader');
     const tabs=page.getByRole('navigation',{name:'底部导航'});
