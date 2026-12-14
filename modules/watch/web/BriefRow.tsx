@@ -5,6 +5,7 @@ import { IconArrowUpRight } from "@aihot/web/components/icons";
 import { Badge } from "@aihot/web/components/ui/Badge";
 import { ScoreLabel } from "@aihot/web/components/ui/Score";
 import { useLocale, useT } from "@aihot/web/lib/i18n";
+import { ReferenceDetails } from "./ReferenceDetails";
 
 export function BriefRow({ brief }: { brief: ReviewedReport }) {
   const t = useT();
@@ -39,6 +40,14 @@ export function BriefRow({ brief }: { brief: ReviewedReport }) {
           </h3>
           {brief.topics && <p className="mt-1 text-ui-caption-lg text-accent">{brief.topics.join(" · ")}</p>}
           <p className="mt-1 text-ui-body-sm-plus leading-[1.7] text-ink-3 lg:mt-2 lg:text-ui-body lg:leading-[1.75]">{brief.fact}</p>
+          {brief.followUp && (
+            <p className="relative mt-1 text-ui-label leading-relaxed text-ink-2">
+              <a className="mr-2 text-accent hover:underline" href={brief.followUp.url} target="_blank" rel="noopener noreferrer">
+                {t(`${brief.followUp.date} 结果公告`, `${brief.followUp.date} Award notice`)}
+              </a>
+              {brief.followUp.fact}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-ui-caption text-ink-4">
             <span className="inline-flex items-center gap-0.5">{brief.source}<IconArrowUpRight size={14} /></span>
             <Badge tone={tone[brief.priority]}>{brief.priority} {urgency[brief.priority]}</Badge>
@@ -46,6 +55,7 @@ export function BriefRow({ brief }: { brief: ReviewedReport }) {
           <p className="mt-2 text-ui-label leading-[1.75] text-note lg:mt-3 lg:border-t lg:border-line-soft lg:pt-3">
             <strong className="mr-2 font-semibold">{t("研发建议", "R&D follow-up")}</strong>{brief.action}
           </p>
+          <ReferenceDetails category={brief.category} ratings={brief.ratings} original={brief.original} />
         </div>
       </article>
     </li>

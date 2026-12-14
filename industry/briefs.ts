@@ -29,6 +29,7 @@ interface Brief {
   priority: "P0" | "P1" | "P2";
   action: string;
   url: string;
+  followUp?: { date: string; fact: string; url: string };
 }
 
 const reviewed: readonly Brief[] = [
@@ -36,9 +37,13 @@ const reviewed: readonly Brief[] = [
     company: "nuctech", date: "2026-12-10", kind: "候选公示",
     category: "industry", source: "中国通用招标网", ratings: [5, 8, 9, 8, 6],
     title: "京港地铁安检设备维保公示第二标段候选人",
-    fact: "同方威视为十四号线、十六号线维保项目第二中标候选人。该公示不能确认最终供应商。",
-    priority: "P2", action: "跟进第 02 标段结果公告，再核对维保范围和版本支持周期。",
+    fact: "同方威视是京港地铁十四号线、十六号线维保项目第 02 标段的第二中标候选人。",
+    priority: "P2", action: "按标段核对维保范围及版本支持周期，候选记录不计入同方威视中标统计。",
     url: "https://cgci.china-tender.com.cn/jgfw/153326.jhtml",
+    followUp: {
+      date: "2026-12-14", fact: "正式结果确认恒安卫士（深圳）电子科技发展有限公司中标第 02 标段，含税金额 7,687,650.64 元。",
+      url: "https://cgci.china-tender.com.cn/jgfw/153860.jhtml",
+    },
   },
   {
     company: "eastimage", date: "2026-12-10", kind: "企业披露",

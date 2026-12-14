@@ -388,6 +388,176 @@
       "syndicate_fulltext": false
     },
     {
+      "id": "nra-standard-drafts",
+      "name": "国家铁路局（标准征求意见）",
+      "kind": "web_list",
+      "config": {
+        "url": "https://source.nra.gov.cn/hdjl/zqyj/bzzqyj_1/index.shtml",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.shtml']",
+        "publishedAtRegex": "(20\\d{2}-\\d{2}-\\d{2})",
+        "allowUrlPrefixes": [
+          "https://source.nra.gov.cn/xxgk/gkml/ztjg/bzyj/20",
+          "https://www.nra.gov.cn/xxgk/gkml/ztjg/bzyj/20"
+        ],
+        "ingestNoiseFilter": {
+          "requireAny": [
+            "安检",
+            "安全检查",
+            "行李检查",
+            "旅客及携带品",
+            "行包运输",
+            "禁限带"
+          ]
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 6
+        },
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 720,
+      "tags": [
+        "铁路",
+        "标准征求意见"
+      ],
+      "enabled": false,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "beijing-bid-candidates",
+      "name": "北京市公共资源交易服务平台（工程中标候选人）",
+      "kind": "web_list",
+      "config": {
+        "url": "https://ggzyfw.beijing.gov.cn/jyxxzbhxrgs/index.html",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='/20'][href$='.html']",
+        "publishedAtRegex": "(20\\d{2}-\\d{2}-\\d{2})",
+        "allowUrlPrefixes": [
+          "https://ggzyfw.beijing.gov.cn/jyxxzbhxrgs/20"
+        ],
+        "ingestNoiseFilter": {
+          "requireAny": [
+            "安检",
+            "安防",
+            "安全检查",
+            "行李检查",
+            "查验设备",
+            "旅检"
+          ]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtRegex": "发布时间[：:]\\s*(20\\d{2}-\\d{2}-\\d{2})",
+          "publishedAtAuthoritative": true
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 6
+        },
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 120,
+      "tags": [
+        "采购",
+        "候选公示"
+      ],
+      "enabled": false,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "mot-policy-notes",
+      "name": "交通运输部（政策解读）",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.mot.gov.cn/gongkai/zcjd/",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.html']",
+        "publishedAtRegex": "(20\\d{2}-\\d{2}-\\d{2})",
+        "allowUrlPrefixes": [
+          "https://www.mot.gov.cn/gongkai/zcjd/20"
+        ],
+        "ingestNoiseFilter": {
+          "requireAny": [
+            "安检",
+            "安全检查",
+            "城市轨道交通运营管理规定",
+            "旅客运输安全",
+            "行李检查",
+            "禁限带"
+          ]
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 6
+        },
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 720,
+      "tags": [
+        "交通运输",
+        "政策解读"
+      ],
+      "enabled": false,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "cgci-service-results",
+      "name": "中国通用招标网（服务类公示与结果）",
+      "kind": "web_list",
+      "config": {
+        "url": "https://cgci.china-tender.com.cn/jgfw/index.jhtml",
+        "itemSelector": "li",
+        "linkSelector": "a[href$='.jhtml']",
+        "publishedAtRegex": "(20\\d{2}-\\d{2}-\\d{2})",
+        "allowUrlPrefixes": [
+          "https://cgci.china-tender.com.cn/jgfw/"
+        ],
+        "ingestNoiseFilter": {
+          "requireAny": [
+            "安检",
+            "安全检查",
+            "行李检查",
+            "安防",
+            "查验设备"
+          ]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtRegex": "发布时间[：:]\\s*(20\\d{2}-\\d{2}-\\d{2})",
+          "publishedAtAuthoritative": true
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 6
+        },
+        "publishedAtUtcOffset": "+08:00"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 180,
+      "tags": [
+        "采购",
+        "候选及结果"
+      ],
+      "enabled": false,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
       "id": "patents-cn-1",
       "name": "Google Patents（中国发明线索 1）",
       "kind": "json_list",

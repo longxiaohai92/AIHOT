@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { beijingDate } from "@aihot/contracts/time";
-import { BRIEF_WEIGHTS, referenceScore } from "@aihot/industry/briefs";
+import { referenceScore } from "@aihot/industry/briefs";
 import { RESEARCH } from "@aihot/industry/research";
 import { CHECKED_ON, FIELDS, matchesResearch, XRAY_TOPICS } from "@aihot/industry/tracking";
 import type { Screen } from "@aihot/web/components/shell/screens";
@@ -13,6 +13,7 @@ import { DayHeader } from "@aihot/web/features/feed/Timeline";
 import { byBeijingDay } from "@aihot/web/lib/format";
 import { L, useT } from "@aihot/web/lib/i18n";
 import { pageMeta } from "@aihot/web/lib/seo";
+import { ReferenceDetails } from "./ReferenceDetails";
 import { NoMatches, Source, WatchHeader } from "./Section";
 
 const TITLE = L("技术前沿", "Research");
@@ -35,7 +36,6 @@ export default function ResearchPage() {
     setTopic("");
   }
   const rows = RESEARCH.filter(r => matchesResearch(r, field, topic, query)).sort((a, b) => b.date.localeCompare(a.date));
-  const dimensions = [t("实质分量", "Substance"), t("信息增量", "Novelty"), t("证据强度", "Evidence"), t("相关面", "Relevance"), t("可用性", "Utility")];
   return (
     <div className="pb-10">
       <WatchHeader title={t(TITLE)} category="research" />
@@ -59,7 +59,6 @@ export default function ResearchPage() {
           <DayHeader day={day} today={today} count={entries.length} />
           <div className="divide-y divide-line-soft lg:space-y-3 lg:divide-none lg:pt-1">
             {entries.map(item => {
-              const weights = BRIEF_WEIGHTS.research;
               const score = referenceScore("research", item.ratings);
               return (
                 <article key={item.url} className="min-w-0 py-3.5 lg:card lg:card-hover lg:px-[18px]">
@@ -79,13 +78,7 @@ export default function ResearchPage() {
                   <p className="mt-1 border-t border-line-soft pt-2 text-ui-label leading-relaxed text-note">
                     <strong className="mr-2 font-semibold">{t("研发建议", "R&D follow-up")} · {item.priority}</strong>{item.action}
                   </p>
-                  <details className="mt-1 text-ui-caption-lg text-ink-3">
-                    <summary className="flex min-h-11 cursor-pointer items-center text-accent lg:min-h-8 touch:min-h-11">{t("原题与评分依据", "Original title and ratings")}</summary>
-                    <p className="mb-1 break-words">{item.original || item.title}</p>
-                    <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                      {dimensions.map((label, i) => <li key={label}>{label} {item.ratings[i]} × {weights[i]}</li>)}
-                    </ul>
-                  </details>
+                  <ReferenceDetails category="research" ratings={item.ratings} original={item.original || item.title} />
                 </article>
               );
             })}

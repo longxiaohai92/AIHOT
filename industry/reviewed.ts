@@ -36,7 +36,7 @@ export function reviewedReports({ category, channel, selectedOnly, query }: {
     if (channel === "firstParty" && item.kind !== "企业披露" && item.kind !== "部令公布") return false;
     if (!query) return true;
     const company = COMPANIES.find(c => c.id === item.company);
-    return matchesQuery(query, item.title, item.original, item.source, item.fact, item.action, item.kind, item.field,
+    return matchesQuery(query, item.title, item.original, item.source, item.fact, item.followUp?.fact, item.action, item.kind, item.field,
       company?.name, company?.legal, ...(company?.aliases ?? []), ...(item.topics ?? []));
   });
 }

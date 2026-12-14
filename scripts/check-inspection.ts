@@ -1,4 +1,4 @@
-// Run offline first. --live <source-id>... uses the same preview as the collector, without publication.
+// Offline by default. --live previews articles. --audit checks listing quality without publishing.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { COMPANIES } from "../industry/companies.ts";
@@ -60,8 +60,8 @@ async function readCatalog() {
 }
 
 const read = (name: string) => JSON.parse(readFileSync(new URL("../industry/" + name, import.meta.url), "utf8"));
-const { sources }: { sources: Pick<SourceRow, "id" | "name" | "kind" | "config" | "enabled">[] } = read("sources.json");
-function validateSources() {
+const { sources }: { sources: Omit<SourceRow, "uses" | "fail_count" | "cursor">[] } = read("sources.json");
+function validateSources(report: boolean) {
   const { topics }: { topics: { slug: string; entityId?: string }[] } = read("topics.json");
   const firstDay = Date.parse("2026-01-01T00:00:00+08:00");
   const applicants = new Set<string>();
@@ -87,14 +87,18 @@ function validateSources() {
     if (brief.kind === "发明公开") assert.match(brief.fact, /CN\d+A\b/, brief.title);
     if (brief.kind === "发明授权") assert.match(brief.fact, /CN\d+B\b/, brief.title);
   }
-  console.log(`配置检查通过，${COMPANIES.length} 家企业，${sources.length} 个信源配置，${BRIEFS.length} 条核对记录。此检查未联网。`);
+  (report ? console.error : console.log)(`配置检查通过，${COMPANIES.length} 家企业，${sources.length} 个信源配置，${BRIEFS.length} 条核对记录。此检查未联网。`);
 }
 
 async function main() {
-  validateSources();
   const [mode, ...ids] = process.argv.slice(2);
+  validateSources(mode === "--audit" || mode === "--history");
   if (!mode) return;
-  assert.ok((mode === "--live" && ids.length) || (mode === "--standards" && !ids.length), "用法：node scripts/check-inspection.ts [--live 信源ID ... | --standards]");
+  if (mode === "--audit" || mode === "--history") {
+    const { inspectSources } = await import("./inspection-audit.ts");
+    return inspectSources(sources, mode, ids);
+  }
+  assert.ok((mode === "--live" && ids.length) || (mode === "--standards" && !ids.length), "用法：node scripts/check-inspection.ts [--live 信源ID ... | --standards | --audit [信源ID ...] | --history [信源ID ...]]");
   const { collectionEnabled } = await import("@aihot/backend/config");
   assert.equal(collectionEnabled(), true, "真实试抓需明确设置 COLLECT_ENABLED=true");
   if (mode === "--standards") return readCatalog();

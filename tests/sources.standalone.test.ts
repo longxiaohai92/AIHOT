@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { compareGbTable } from "../scripts/check-inspection.ts";
+import { auditSources, auditTargets, summarizeAudits } from "../scripts/inspection-audit.ts";
 import { after, test } from "node:test";
 import { config } from "@aihot/backend/config";
 import { extractFromUrl, pageRules } from "@aihot/backend/content/extract";
@@ -28,6 +29,11 @@ import { noiseFiltered } from "@aihot/backend/sources/filters";
 const source = (config: Record<string, unknown>) => ({ id: "test-list", config }) as never;
 
 const pages: Record<string, () => string> = {
+  "/audit.xml": () => "<rss><channel>" + [
+    ["安检设备", "a", "2024-02-01"], ["安检设备", "a?utm_source=test", "2024-02-01"],
+    ["安检公告", "b", ""], ["安检旧闻", "c", "2023-12-10"], ["其他", "d", "2024-02-02"],
+  ].map(([title, path, date]) => `<item><title>${title}</title><link>https://example.org/${path}</link>` +
+    (date ? `<pubDate>${date}T00:00:00Z</pubDate>` : "") + "</item>").join("") + "</channel></rss>",
   // A news site's feed: a teaser that ends in "Read the full story", next to a post whose feed carries it whole.
   "/teaser.xml": () =>
     `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">` +
@@ -716,4 +722,47 @@ test("GB catalogue changes need evidence and never infer withdrawal from a missi
   assert.throws(() => compareGbTable([labels], []), /无可核对/);
   assert.throws(() => compareGbTable([labels, [...row.slice(0, 5), "2027-02-29"]], []), /日期异常/);
   assert.throws(() => compareGbTable([], []), /缺少必要列/);
+});
+
+test("audit reports listing, rule, identity and publication losses without treating zero matches as failure", async () => {
+  const draft = {
+    id: "local", kind: "rss" as const, name: "Local", enabled: true, tier: "T1", interval_minutes: 60,
+    participation_mode: "isolated" as const,
+    config: { feedUrl: site + "/audit.xml", publishedAfter: "2024-01-01T00:00:00Z", ingestNoiseFilter: { requireAny: ["安检"] } },
+  };
+  const disabled = { ...draft, id: "paused", enabled: false };
+  const paid = { ...draft, id: "paid", kind: "web_list" as const, config: { url: "https://r.jina.ai/https://example.org/" } };
+  const push = { ...draft, id: "push", kind: "external" as const };
+  const candidate = { ...paid, id: "candidate", enabled: false, config: { url: "https://example.org/" } };
+  const patents = { ...candidate, id: "patents", kind: "json_list" as const };
+  const all = [draft, disabled, paid, push, candidate, patents];
+  assert.deepEqual(auditTargets(all, []), [draft]);
+  assert.deepEqual(auditTargets(all, ["candidate"]), [candidate]);
+  for (const id of ["paid", "push", "patents", "unknown"]) assert.throws(() => auditTargets(all, [id]));
+  assert.throws(() => auditTargets([draft, disabled], ["paused"]));
+  const report = await auditSources([
+    draft,
+    { ...draft, id: "missing", config: { ...draft.config, feedUrl: site + "/not-found" } },
+    { ...draft, id: "wrong", config: { ...draft.config, feedUrl: site + "/en/blog" } },
+    { ...draft, id: "quiet", config: { ...draft.config, ingestNoiseFilter: { requireAny: ["未命中"] } } },
+  ], []);
+  const [ok, missing, wrong, quiet] = report.results;
+  assert.equal(ok.error, null);
+  assert.deepEqual([ok.parsed, ok.matched, ok.duplicates, ok.undated, ok.outsideWindow, ok.kept], [5, 4, 1, 1, 1, 1]);
+  assert.equal(ok.newest, "2024-02-01T00:00:00.000Z");
+  assert.equal(missing.error, "http");
+  assert.equal(missing.httpStatus, 404);
+  assert.equal(wrong.error, "parse");
+  assert.equal(quiet.error, null);
+  assert.equal(quiet.kept, 0);
+  assert.doesNotMatch(JSON.stringify(report), /example.org|127\.0\.0\.1|安检设备/);
+  const history = summarizeAudits([draft], [
+    { at: "2024-02-02T16:00:00Z", results: [{ ...ok, newest: "2024-02-02T00:00:00.000Z" }] },
+    { at: "2024-02-02T15:59:00Z", results: [ok] },
+    { at: "2024-02-02T16:01:00Z", results: [{ ...missing, id: draft.id, version: ok.version }] },
+    { at: "2024-02-02T16:02:00Z", results: [{ ...ok, version: "different rules" }] },
+    { at: "2024-01-02T16:03:00Z", results: [ok] },
+  ], Date.parse("2024-02-03T00:00:00Z"));
+  assert.deepEqual(history, [{ id: "local", days: 2, attempts: 3, parsedRuns: 2, withItems: 2, advances: 1,
+    latest: "2024-02-02T00:00:00.000Z", errors: { http: 1 } }]);
 });
