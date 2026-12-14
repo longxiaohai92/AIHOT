@@ -8,7 +8,7 @@
 - [企业名录](industry/companies.ts)保留每家公司的法定名称、核名依据及容易混淆的主体。[人工核对记录](industry/briefs.ts)可在 `/watch` 按公司和阶段筛选，独立于站内实时采集。人工核对样本的参考评分由五项示例分按行业提示词权重计算，满分 100 分，不参与实时精选与热度统计。
 - 技术前沿（`/research`）按设备方向和图像专题筛选[人工核对的公开资料](industry/research.ts)，区分期刊论文、预印本、机构清单与厂商披露。查看有新进展的站内条目可用 `/all?category=research`。
 - 标准追踪（`/standards`）按层级、状态、设备和地区核对[标准题录](industry/standards.ts)，保留 2026 年前的版本作对照，不把基线当作新闻。到达计划实施日后提示复核，不推断废止。新增动态见 `/all?category=standards`。两页的题录及样本均需要人工核验更新，采集入库不会自动修改它们。
-- 已配置 15 个网页列表、1 个论文订阅、4 个默认停用的专利检索源和 6 个外部报送入口。上线前按原文核对真实试抓结果。[模型榜](https://aihot.news/leaderboard)和[重置监控](https://aihot.news/codex-reset)直接打开原站页面。
+- 已配置 15 个网页列表、1 个论文订阅、[4 个待试抓的网页列表](docs/source-review.md)、4 个默认停用的专利检索源和 6 个外部报送入口。上线前按原文核对真实试抓结果。[模型榜](https://aihot.news/leaderboard)和[重置监控](https://aihot.news/codex-reset)直接打开原站页面。
 
 ## 本地启动
 

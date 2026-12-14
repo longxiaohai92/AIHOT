@@ -392,6 +392,7 @@ test('desktop sidebar exposes company watch and the original model tools',async(
     await visit(page,origin+'/');
     const nav=page.getByRole('navigation',{name:'主导航'});
     const article=page.locator('main article').first();
+    await expect(nav.getByRole('link',{name:'全部动态',exact:true})).toHaveAttribute('href','/all');
     await expect(article.getByText('发明专利',{exact:true})).toBeVisible();
     await expect(article.getByLabel('AI 评分 80 分')).toBeVisible();
     await expect(nav.getByRole('link',{name:'Agent 接入'})).toBeHidden();
@@ -503,6 +504,9 @@ test('reviewed reading list follows filters before launch and never fills a live
     await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^https:\/\/xxgk\.mot\.gov\.cn\//);
     await visit(page, server.origin + '/all?q=xrayclip');
     await expect(rows.first()).toContainText('技术前沿');
+    await rows.first().locator('summary').click();
+    await expect(rows.first().getByText('实质分量 9 × 3 = 27', { exact: true })).toBeVisible();
+    await expect(rows.first().getByText('合计 86 / 100', { exact: true })).toBeVisible();
     await visit(page, server.origin + '/all?category=industry');
     await expect(rows.filter({ hasText: '品牌提及' }).first()).toBeVisible();
 

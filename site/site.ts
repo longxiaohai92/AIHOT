@@ -244,7 +244,7 @@ export const COMMUNITY_FEEDS: { dev: string[]; hn: string[] } = {
 /** 各页分享图（/og/pages/*.png）上的文字。主题目录页的那张按主题数自动生成。 */
 export const CARDS: Record<string, { kicker: string; title: string; subtitle: string; accent?: "hot" | "amber" }> = {
   site: { kicker: subjectAfter("每日", "精选"), title: SITE.tagline, subtitle: SITE.description },
-  all: { kicker: subjectAfter("全部", "动态"), title: "从技术和标准查到企业和项目", subtitle: "按时间浏览安检与安防动态，可筛选技术前沿、政策标准、中标成交、发明专利和产品动态。" },
+  all: { kicker: "全部动态", title: "从技术和标准查到企业和项目", subtitle: "按时间浏览安检与安防动态，可筛选技术前沿、政策标准、中标成交、发明专利和产品动态。" },
   hot: { kicker: "热点榜", title: "过去 48 小时的安检热点", subtitle: "热度反映公开信源的关注程度，与产品研发优先级分别判断。", accent: "hot" },
   daily: { kicker: withSubject("日报"), title: subjectAfter(`每天 ${spokenTime(EDITION_TIMES.daily)}，一份读得完的`, "日报"), subtitle: `${subjectAfter("前一天值得关注的", "动态")}。` },
   weekly: { kicker: withSubject("周报"), title: "这周有哪些进展值得跟进？", subtitle: "技术进展、标准变更、友商动态和研发建议。" },

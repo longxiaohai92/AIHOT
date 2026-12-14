@@ -18,7 +18,7 @@
 | 标准公告批次 | [国家标准委公告目录](https://std.sacinfo.org.cn/index.htm)、[北京市市场监管局](https://scjgj.beijing.gov.cn/zwxx/gs/dfbzgg/) | `sac-standard-notices` 读取全国国标、行标和地标三个栏目，`beijing-standard-notices` 读取北京公告。两者用 `isolated` 保存批次线索，不进入精选和热榜。公告可能分多页或仅附文件，不能据批次标题认定具体标准变更。 |
 | 标准题录 | [国家标准全文公开系统](https://openstd.samr.gov.cn/)、[行业标准平台](https://hbba.sacinfo.org.cn/)、[地方标准平台](https://dbba.sacinfo.org.cn/) | 核验每项标准的编号、年份、适用地区、代替关系、实施和废止日期。按国标、行标、地标分别使用 `gb-screening-standards`、`hb-screening-standards`、`db-screening-standards` 外部报送，只接受预设官方路径。 |
 
-[信源清单](../industry/sources.json)内共 15 个网页列表（含 2 个单独归档的公告源）、1 个 Atom 检索源、4 个默认停用的专利检索源、6 个报送入口。上述新增列表和 Atom 源均须在运行环境实机试抓。单篇网页能查到不代表可以持续自动采集。栏目可能改版、只返回首页或在浏览器中加载。暂不将转载聚合站、公众号搬运稿、无日期产品页当成自动更新依据。
+[信源清单](../industry/sources.json)内含 15 个启用的网页列表（含 2 个单独归档的公告源）、4 个默认停用的候选网页列表、1 个 Atom 检索源、4 个默认停用的专利检索源、6 个报送入口。上述新增列表和 Atom 源均须在运行环境实机试抓。单篇网页能查到不代表可以持续自动采集。栏目可能改版、只返回首页或在浏览器中加载。暂不将转载聚合站、公众号搬运稿、无日期产品页当成自动更新依据。
 
 ### 版本核对
 
@@ -38,7 +38,7 @@
 
 | 可回查的材料 | 结论 | 产品研发部下一步 |
 |---|---|---|
-| [京港地铁维保候选公示](https://cgci.china-tender.com.cn/jgfw/153326.jhtml) · 12 月 10 日 | 同方威视为第二标段第二中标候选人，最终结果未由该公告确认 | P2 等待正式结果，再核对维保周期和交付范围。 |
+| [京港地铁维保候选公示](https://cgci.china-tender.com.cn/jgfw/153326.jhtml) · 12 月 10 日 | 同方威视为第二标段第二候选人。[12 月 14 日结果](https://cgci.china-tender.com.cn/jgfw/153860.jhtml)确认恒安卫士中标 | P2 关联两次公告，按实际中标方核对维保周期和交付范围。 |
 | [国货航维保成交公告](https://pur.airchina.com.cn/001/001004/20261125/0c8b16e5-3db4-4c2b-9b73-4af716e845e5.html) · 11 月 25 日 | 同方威视是设备品牌，成交单位是北京昊海立德科技有限公司 | P2 核对第三方维保与原厂版本支持的责任边界。 |
 | [华视智检 CN117030758B](https://patents.google.com/patent/CN117030758B/zh) · 11 月 13 日 | 发明授权公告，按该次公告日收录 | P1 将公开和授权文本并列，记录需要进一步评审的范围变化。 |
 | [石家庄轨交采购结果](https://ggzyfw.beijing.gov.cn/xtgghbzbjg/20260609/5566179.html) · 6 月 9 日 | 13,377,924 元为联合体中标总价 | P1 提取系统交付和验收清单，等待分工披露后再拆解。 |
@@ -55,7 +55,7 @@
 
 优先关注轨交、铁路、民航、口岸和公共场馆，特别是边缘部署、集中判图、液体安检和人包关联的采购及交付要求。排除纯工业质检、医学影像、通用大模型榜单、无关财务波动、招聘、会议合影、旧稿转发和没有实质变化的宣传稿。[模型榜](https://aihot.news/leaderboard)与[重置监控](https://aihot.news/codex-reset)保留为独立外链，不进入安检热榜。桌面侧栏的“模型”分组和手机“我的”页均提供两项入口，手机底栏另有模型榜。
 
-保留原有两次评分、五维权重结构和精选门槛 60 / 65 / 76。P0–P2 属于研发建议，与入选分数分开。实际运营后抽取 100–200 条正反样本，按[校准说明](selection.md)评测后再改门槛。
+线上按五维权重评分，精选门槛为 60 / 65 / 76。首分距门槛不超过 12 分时复评，两次取平均并向下取整。P0–P2 属于研发建议，与入选分数分开。实际运营后抽取 100–200 条正反样本，按[校准说明](selection.md)评测后再改门槛。
 
 ## 启动与验收
 
@@ -71,3 +71,29 @@ COLLECT_ENABLED=true node --env-file=.env scripts/check-inspection.ts --standard
 
 4. 专利检索源先逐组试抓并对照已知文献，核实返回字段和共同申请人的覆盖情况。若服务授权、可用性或数据质量不满足要求，维持停用，改用已获授权的数据服务或人工核实后走[外部报送](sources.md#外部推送接口)。按实际来源选用 3 个预设 ID 之一，携带原始链接和公告日期。标准题录使用上表列出的另外 3 个 ID。只接受各自配置的来源路径。缺少 `INGEST_TOKEN` 或未放开采集时不能报送。
 5. 确认模型、预算和域名后再将实际部署环境中的 `COLLECT_ENABLED` 和 `MODEL_CALLS_ENABLED` 设为 `true`。检查最新动态、同一企业的申请公开与授权分栏、分包金额和周报建议。历史回灌不会变成今日热点。保持对外推送关闭，除非另有授权。
+
+## 列表信源可靠性检查
+
+先对照[信源验收样例](source-review.md)核对候选列表、公告阶段与适用范围。
+
+先按原站允许的频率分时段试抓。以下命令只让当前进程访问列表。省略 ID 时会逐个检查所有启用的直连 GET 列表，包括单独归档的标准批次。显式指定 ID 可单独核验停用的网页列表，不会启用该源。停用的专利检索、外部报送、付费渲染和带自定义请求头的接口不参与。默认执行配置检查和单独运行 `--history` 都不联网。
+
+```bash
+COLLECT_ENABLED=true node --env-file=.env scripts/check-inspection.ts --audit arxiv-screening sac-standard-notices
+COLLECT_ENABLED=true node --env-file=.env scripts/check-inspection.ts --audit nra-standard-drafts beijing-bid-candidates mot-policy-notes cgci-service-results
+node --env-file=.env scripts/check-inspection.ts --history nra-standard-drafts beijing-bid-candidates mot-policy-notes cgci-service-results
+node --env-file=.env scripts/check-inspection.ts --history
+```
+
+每轮结果以 JSON 输出并保存在 `AIHOT_DATA_DIR/source-audits/`，默认是 `.data/source-audits/`。无需开启后台任务。沿用正式解析器、关键词与链接规则、去重、详情页预算和日期边界，不复用文章库里的旧标题或日期。只保存统计和配置摘要，不保存原文或请求参数，不写入文章、不调用模型、不推送。列表错误或详情读取失败时仍保留全批结果，退出码为 1。
+
+| 观测项 | 如何读数 |
+|---|---|
+| `error`、`httpStatus`、`ms` | 区分网络故障、站点 HTTP 响应、不可用页面、解析或配置错误。耗时含详情补全。 |
+| `parsed`、`matched`、`duplicates` | 解析器返回条数、通过链接和主题规则的条数、其中按文章身份进一步去掉的重复条数。网页解析器可能已去掉相同链接。未设关键词的来源不会自动判断主题。 |
+| `detailAttempts`、`detailFailures`、`detailRefused`、`pending` | 详情尝试、读取失败、被拒及待补全数量。待补全可能包含需重试的失败页。 |
+| `undated`、`outsideWindow`、`kept`、`newest` | 去重、补全后缺日期、日期越界和可收录的数量，以及可收录条目中最新的发布时间。零条可能是当天没有匹配内容，需与原站比对。 |
+
+`--history` 只汇总近 7 天同一配置下的试抓，按北京时间统计覆盖天数。对照尝试次数（`attempts`）、列表解析成功次数（`parsedRuns`）、有可收录条目的轮次（`withItems`），以及最新发布时间超过此前最高值的轮次（`advances`，首轮不计）。一次成功不能证明长期可用。记录为空表示尚未观测。抽查主题准确性和漏收时，另用 `--live` 对照官方原文及已知公告，尤其留意只有附件或项目代号的条目。
+
+上线后的[信源健康检查](../packages/backend/src/sources/health.ts)另读真实采集记录，检查近 7 天失败、详情缺失、缺日期和反复修订，并用近 90 天自身发稿间隔判断静默。没有模块用途的独立归档源不在这项统计中，仍需单独核对标准公告。相关回归用例见 [source-health.test.ts](../tests/source-health.test.ts) 和 [sources.standalone.test.ts](../tests/sources.standalone.test.ts)。
