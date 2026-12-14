@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { beijingDate } from "@aihot/contracts/time";
-import { BRIEF_WEIGHTS } from "@aihot/industry/briefs";
+import { BRIEF_WEIGHTS, referenceScore } from "@aihot/industry/briefs";
 import { RESEARCH } from "@aihot/industry/research";
 import { CHECKED_ON, FIELDS, matchesResearch, XRAY_TOPICS } from "@aihot/industry/tracking";
 import type { Screen } from "@aihot/web/components/shell/screens";
@@ -60,7 +60,7 @@ export default function ResearchPage() {
           <div className="divide-y divide-line-soft lg:space-y-3 lg:divide-none lg:pt-1">
             {entries.map(item => {
               const weights = BRIEF_WEIGHTS.research;
-              const score = item.ratings.reduce((n, rating, i) => n + rating * weights[i]!, 0);
+              const score = referenceScore("research", item.ratings);
               return (
                 <article key={item.url} className="min-w-0 py-3.5 lg:card lg:card-hover lg:px-[18px]">
                   <header className="flex flex-wrap items-center gap-2 text-ui-caption-lg text-ink-3">

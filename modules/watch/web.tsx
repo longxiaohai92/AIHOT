@@ -16,6 +16,7 @@ const items = [
 export default defineWebModule({
   name: "watch",
   homeLinks: sections,
+  reviewedFeed: () => import("./web/ReviewedFeed"),
   sidebar: { section: L("专项追踪", "Watchlists"), items: sections },
   tools: sections.map(({ to, label, icon: Icon }) => ({ to, label, icon: <Icon size={20} /> })),
 });

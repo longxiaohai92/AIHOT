@@ -6,7 +6,7 @@
 // page's code: the page waits for its parts while its own code loads (site-modules.ts `loadParts`) and then
 // renders them like any import.
 import type { ComponentType, ReactNode } from "react";
-import type { TopicSummary } from "@aihot/contracts/site";
+import type { TimelineFilters, TopicSummary } from "@aihot/contracts/site";
 import type { NavItem, Tab } from "./components/shell/nav";
 import type { Text } from "./lib/i18n";
 
@@ -107,6 +107,12 @@ export interface TopicPagePart {
 /** Where the reader's account shows: the 我的 page's first row, the first row of the desktop sidebar's 更多 menu, the 收藏 page's note, the 卡册. */
 export type AccountPlace = "me" | "menu" | "starred" | "album";
 
+export interface ReviewedFeedProps {
+  filters: TimelineFilters;
+  selectedOnly: boolean;
+  query?: string | null;
+}
+
 export interface WebModule {
   /** Its folder under modules/. */
   name: string;
@@ -118,6 +124,8 @@ export interface WebModule {
   sidebar?: { sectionKey?: string; section: Text; items: NavItem[] };
   /** Shortcuts below the home filters on screens without the full sidebar. */
   homeLinks?: NavItem[];
+  /** A separate reading list for the Chinese home and news pages until each publishes its first items. */
+  reviewedFeed?: Part<ComponentType<ReviewedFeedProps>>;
   /** Phone tab bar: tabs before 我的. */
   tabs?: Tab[];
   /** The 我的 page: rows ahead of the engine's tools. */

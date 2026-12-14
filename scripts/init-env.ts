@@ -16,4 +16,4 @@ const text = readFileSync(".env.example", "utf8")
   .replace(/^LLM_API_KEY=$/m, `LLM_API_KEY=${llmKey}`);
 writeFileSync(".env", text, { mode: 0o600 });
 console.log("已生成 .env。");
-if (!llmKey) console.log("还差一步：在 .env 里填上 LLM_API_KEY（以及 LLM_BASE_URL、LLM_MODEL，默认是 DeepSeek）。");
+if (!llmKey) console.log("浏览核对记录无需模型密钥。启用模型调用前，请在 .env 里配置 LLM_API_KEY、LLM_BASE_URL 和 LLM_MODEL，并确认预算。");

@@ -1,12 +1,25 @@
 // Opens the site's main pages and machine exits and checks each answers: the whole-site check after a
 // deploy, and CI's check of the built site on an empty database.
 //   node scripts/smoke.ts [--base http://localhost:3000]
+import { BRIEFS } from "@aihot/industry/briefs";
+import { RESEARCH } from "@aihot/industry/research";
+import { STANDARDS } from "@aihot/industry/standards";
 import { SITE } from "@aihot/site";
 
 const at = process.argv.indexOf("--base");
 const base = (at > 0 ? process.argv[at + 1] : process.env.SITE_URL) ?? "http://localhost:3000";
 
-const PAGES = ["/", "/all", "/hot", "/daily", "/daily/archive", "/topics", "/watch", "/watch?company=nuctech", "/watch?company=nuctech&stage=grants", "/all?category=patents", "/all?category=awards", "/starred", "/agent", "/about", "/changelog", "/feedback", "/terms", "/privacy", "/more"];
+const EVIDENCE: Record<string, readonly { url: string }[]> = {
+  "/watch": BRIEFS,
+  "/research": RESEARCH,
+  "/standards": STANDARDS,
+};
+const PAGES = [
+  "/", "/all", "/hot", "/daily", "/daily/archive", "/topics",
+  ...Object.keys(EVIDENCE), "/watch?company=nuctech", "/watch?company=nuctech&stage=grants",
+  "/all?category=patents", "/all?category=awards", "/all?category=research", "/all?category=standards",
+  "/starred", "/agent", "/about", "/changelog", "/feedback", "/terms", "/privacy", "/more",
+];
 const MACHINE: Array<[path: string, type: RegExp]> = [
   ["/api/health", /json/],
   ["/api/v1/items", /json/],
@@ -38,9 +51,14 @@ async function check(path: string, expect: (res: Response, body: string) => stri
   }
 }
 
-// Pages write the name as HTML text: a name such as "MyF&B" appears as "MyF&amp;B".
-const htmlName = SITE.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
-for (const path of PAGES) await check(path, (_res, body) => (body.includes(SITE.name) || body.includes(htmlName) ? null : `the page does not name ${SITE.name}`));
+const html = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+for (const path of PAGES) await check(path, (_res, body) => {
+  if (!body.includes(SITE.name) && !body.includes(html(SITE.name))) return `the page does not name ${SITE.name}`;
+  // The three watchlists must link to original records even on an empty database.
+  const records = EVIDENCE[path];
+  if (records && !records.some(record => body.includes(`href="${html(record.url)}"`))) return "no source links found";
+  return null;
+});
 for (const [path, type] of MACHINE) await check(path, (res) => (type.test(res.headers.get("content-type") ?? "") ? null : `content-type ${res.headers.get("content-type")}`));
 // MCP: the handshake answers with the site's server name.
 const mcp = await fetch(`${base}/api/mcp`, {

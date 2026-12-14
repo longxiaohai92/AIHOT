@@ -474,3 +474,47 @@ test('research and standards stay accessible and filter separate evidence types'
     await expect(rows.filter({ hasText: 'GA/T 2408-2026' })).toHaveCount(0);
   } finally { await context.close(); }
 });
+
+test('reviewed reading list follows filters before launch and never fills a live feed’s empty category', async () => {
+  let published = false;
+  const server = await startWebServer(fakeApi(url => {
+    const category = url.searchParams.get('category');
+    const q = url.searchParams.get('q');
+    const filters = { channel: 'all', category, tag: null };
+    const live = published && !category && !q;
+    if (url.pathname === '/api/site/timeline') {
+      const cards = live ? [{ key: item.id, anchorAt: at, item, group: null }] : [];
+      return { filters, cards, nextCursor: null, hot: null, dayCounts: {} };
+    }
+    if (url.pathname === '/api/site/pool') {
+      return { filters: { ...filters, q, tab: 'time' }, items: live ? [item] : [], total: live ? 1 : 0, page: 1, pageCount: 1, todayCount: 0, freshness: at };
+    }
+  }));
+  const context = await safari.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const rows = page.locator('main article');
+    await visit(page, server.origin + '/');
+    await expect(page.getByRole('heading', { name: '本期热点' })).toBeVisible();
+    await expect(rows.first().getByLabel(/^参考评分 [0-9]+ 分$/)).toBeVisible();
+    await expect(rows.filter({ hasText: '品牌提及' })).toHaveCount(0);
+    await page.getByRole('button', { name: /^筛选/ }).click();
+    await page.getByRole('dialog').getByRole('link', { name: '政策标准', exact: true }).click();
+    await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^https:\/\/xxgk\.mot\.gov\.cn\//);
+    await visit(page, server.origin + '/all?q=xrayclip');
+    await expect(rows.first()).toContainText('技术前沿');
+    await visit(page, server.origin + '/all?category=industry');
+    await expect(rows.filter({ hasText: '品牌提及' }).first()).toBeVisible();
+
+    published = true;
+    await visit(page, server.origin + '/?category=awards');
+    await expect(page.getByText('这个筛选下还没有精选内容', { exact: true })).toBeVisible();
+    await expect(rows).toHaveCount(0);
+    await visit(page, server.origin + '/all?category=research');
+    await expect(page.getByText('没有找到相关内容', { exact: true })).toBeVisible();
+    await expect(rows).toHaveCount(0);
+  } finally {
+    await context.close();
+    await server.stop();
+  }
+});

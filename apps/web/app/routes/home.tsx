@@ -4,16 +4,19 @@ import type { Route } from "./+types/home";
 import type { TimelineResponse } from "@aihot/contracts/site";
 import { displayTagIn } from "@aihot/contracts/taxonomy";
 import { cachedPage, loadOr404, pagePathname } from "../lib/api.server";
+import { loadParts, webModules } from "../site-modules";
+import { unpublishedFeed } from "../features/feed/reviewed.server";
 import { pageReuse } from "../lib/page-reuse";
 import { filterKeep, filterParams, hasFeedFilters, itemListLd, listPath, pageMeta, readFilters, siteLd } from "../lib/seo";
 import { hotInNav } from "../components/shell/nav";
 import type { Screen } from "../components/shell/screens";
-import { webModules } from "../site-modules";
 import { Link } from "../lib/link";
 import { Timeline } from "../features/feed/Timeline";
 import { HotTopics } from "../features/feed/HotTopics";
 import { ActiveFilters, CategoryTabs, FeedBar, SearchField, TagClear } from "../features/feed/Filters";
 import { apiIn, L, localeOf, localizePath, translator, useLocale, useT } from "../lib/i18n";
+
+const ReviewedFeed = (await loadParts(m => m.reviewedFeed))[0]?.part;
 
 export const handle: Screen = { tab: "featured", name: L("精选", "Top Picks") };
 export { pageHeaders as headers } from "../lib/api.server";
@@ -29,7 +32,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const upstream = new Headers();
   const data = await loadOr404<TimelineResponse>(listPath(apiIn("/timeline", locale), filterParams(filters)), { responseHeaders: upstream, signal: request.signal });
   // A minute at most, here and on /all: new selections must not wait longer at the edge or in a browser.
-  return cachedPage(60, { data, filters }, upstream);
+  const reviewed = !!ReviewedFeed && await unpublishedFeed(data, locale, request.signal);
+  return cachedPage(60, { data, filters, reviewed }, upstream);
 }
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
@@ -52,7 +56,7 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
 }
 
 export default function Home() {
-  const { data, filters } = useLoaderData<typeof loader>();
+  const { data, filters, reviewed } = useLoaderData<typeof loader>();
   const t = useT();
   const locale = useLocale();
   const shownTag = filters.tag ? displayTagIn(filters.tag, locale) : null;
@@ -83,7 +87,9 @@ export default function Home() {
 
       {data.hot && hotInNav && <HotTopics entries={data.hot} />}
 
-      <Timeline initial={data} filters={data.filters} />
+      {reviewed && ReviewedFeed
+        ? <ReviewedFeed filters={filters} selectedOnly />
+        : <Timeline initial={data} filters={data.filters} />}
     </div>
   );
 }

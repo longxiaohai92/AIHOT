@@ -146,7 +146,11 @@ const reviewed: readonly Brief[] = [
   },
 ];
 
+export function referenceScore(category: Category, ratings: Ratings) {
+  return ratings.reduce((sum, value, index) => sum + value * BRIEF_WEIGHTS[category][index]!, 0);
+}
+
 export const BRIEFS: readonly (Brief & { score: number })[] = reviewed.map(brief => ({
   ...brief,
-  score: brief.ratings.reduce((sum, value, index) => sum + value * BRIEF_WEIGHTS[brief.category][index]!, 0),
+  score: referenceScore(brief.category, brief.ratings),
 }));
