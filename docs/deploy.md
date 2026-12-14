@@ -5,7 +5,7 @@
 需要一台装了 Docker（带 Compose）的机器。云服务器建议至少 2 核、4 GB 内存，构建镜像时要用到。
 
 ```bash
-git clone https://github.com/KKKKhazix/AIHOT.git myhot
+git clone https://github.com/longxiaohai92/AIHOT.git myhot
 cd myhot
 node scripts/init-env.ts --llm-key <你的模型 API Key>
 ```
@@ -26,7 +26,7 @@ RSS、分享链接、站点地图和 Agent Markdown 中的绝对链接都使用�
 docker compose up -d --build
 ```
 
-启动后打开 `http://服务器地址:3000`。第一次启动会导入示范信源，一两分钟后开始出现内容；第一次导入的一百多条资料大约半小时处理完（每条都要预筛、评分、结构化、写标题摘要，再归组）。
+启动后打开 `http://服务器地址:3000`。新环境默认关闭采集与模型调用。先打开 `/watch` 检查友商名录和静态样本，再按[信源验收步骤](inspection.md#启动与验收)试抓，确认模型与预算后才打开采集与模型调用。
 
 `docker compose` 会起四个容器：`db`（PostgreSQL 17）、`setup`（每次启动先跑数据库迁移和种子数据，然后退出）、`api`（单进程同时提供网页 SSR、API、RSS 与 MCP，监听 3000 端口）、`worker`（抓取、模型处理、定时任务）。
 
@@ -60,6 +60,9 @@ MCP 默认接受 `SITE_URL` 的主机以及 `localhost`、`127.0.0.1`、`[::1]`�
 前面有 Nginx、CDN 这类缓存时，要遵循应用返回的缓存期限（`Cache-Control`）：公开网页、导航数据、API、RSS、条目 Markdown、报告分享图、站点地图，以及接入说明 `/api/v1/agent` 和 `/openapi-v1.json`（五分钟到期后也要重新验证），都不要另加更长的缓存期，不要在到期后离线返回旧内容，也不要在转发旧响应时重新起算它的寿命；不要让代理和 CDN 叠加缓存动态内容。框架不代管自建站的 CDN，也不替它清缓存。
 
 ### 更新
+
+本行业版本的公开接口为 5.0.0，MCP 工具前缀为 `inspect`，公开分类为 `awards`、`patents`、`products`、`projects`、`standards`、`industry`。旧接口调用方和分类 RSS 订阅需更新。日报重点计数现在指发明授权条目。使用独立数据库和缓存目录可隔离旧行业内容。种子导入不覆盖现有信源，也不会清除文章、报告或历史设置。已有部署检查旧采集开关和信源状态后再启动。
+
 
 **2026 年 10 月 31 日的引擎同步**有三个数据库迁移（`0090`–`0092`），照下面的命令更新时 setup 会跑它们：信源多一列可选的类别 `selection_class`，反馈多了 `kind`（类型）和 `idea`（归入的建议）两列，都可以为空，旧数据不用改。没有必填的新环境变量。要注意的变化：
 
@@ -307,7 +310,7 @@ docker compose logs -f --tail 100 api worker
 
 ## 不用 Docker
 
-需要 Node.js 24.11 以上和 PostgreSQL 16 或 17，系统用 Linux 或 macOS；Windows 上请在 WSL2 里运行，或者用上面的 Docker 方式。
+需要 Node.js 24.22.1 以上和 PostgreSQL 16 或 17，系统用 Linux 或 macOS；Windows 上请在 WSL2 里运行，或者用上面的 Docker 方式。
 
 ```bash
 npm ci

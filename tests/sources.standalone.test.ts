@@ -668,3 +668,12 @@ test("single-source backend helpers agree on body fetching, Jina prefixes, X sno
     ["mend_wording", "prefilter_article", "score_article", "structure_article", "structure_summarize_article", "summarize_article", "understand_article"],
   );
 });
+
+test("a mixed procurement list admits only relevant titles or summaries before fetching details", () => {
+  const filter = source({ ingestNoiseFilter: { requireAny: ["安检", "X-Ray"], keepIfMatches: ["中标"] } });
+  const url = "https://example.org/result";
+  assert.equal(noiseFiltered({ title: "日常办公用品中标公告", url }, filter), true);
+  assert.equal(noiseFiltered({ title: "轨道交通安检设备中标公告", url }, filter), false);
+  assert.equal(noiseFiltered({ title: "Procurement", excerpt: "x-ray", url }, filter), false);
+  assert.deepEqual(unsupportedConfig("web_list", { ingestNoiseFilter: { requireAny: [""] } }), ["ingestNoiseFilter.requireAny"]);
+});

@@ -33,25 +33,25 @@ function makeStoriesPage(page: number, locale: "zh" | "en"): StoriesArchiveRespo
       ? [
           {
             publicId: "11111111-1111-4111-8111-111111111111",
-            title: en ? "OpenAI releases next reasoning series" : "OpenAI 发布新一代推理模型",
+            title: en ? "NUCTECH releases new inspection equipment" : "同方威视发布新一代安检设备",
             summary: en ? "Multiple independent sources confirmed the rollout and benchmark results." : "多家独立信源报道发布与实测结果。",
             status: "active",
             sourceCount: 5,
             reportCount: 8,
             firstReportAt: FIXTURE_AT,
             latestAt: FIXTURE_AT,
-            topics: [{ slug: "openai", name: en ? "OpenAI / ChatGPT" : "OpenAI / ChatGPT" }],
+            topics: [{ slug: "nuctech", name: en ? "NUCTECH" : "同方威视" }],
           },
           {
             publicId: "22222222-2222-4222-8222-222222222222",
-            title: en ? "Anthropic updates Claude coding tools" : "Anthropic 更新 Claude 编程工具",
-            summary: en ? "New workflow integrations across IDEs." : "覆盖主流开发工具的工作流更新。",
+            title: en ? "Hikvision updates security tools" : "海康威视更新安防工具",
+            summary: en ? "New workflow integrations." : "平台工作流更新。",
             status: "watching",
             sourceCount: 3,
             reportCount: 4,
             firstReportAt: FIXTURE_AT,
             latestAt: FIXTURE_AT,
-            topics: [{ slug: "anthropic", name: en ? "Anthropic / Claude" : "Anthropic / Claude" }],
+            topics: [{ slug: "hikvision", name: en ? "Hikvision" : "海康威视" }],
           },
         ]
       : [
@@ -72,14 +72,14 @@ function makeStoriesPage(page: number, locale: "zh" | "en"): StoriesArchiveRespo
 
 const topicsFixture: TopicsResponse = {
   groups: [
-    { key: "company", name: "公司与模型", blurb: "公司动态" },
-    { key: "field", name: "技术方向", blurb: "技术方向" },
-    { key: "genre", name: "内容类型", blurb: "内容类型" },
+    { key: "company", name: "友商名录", blurb: "公司动态" },
+    { key: "field", name: "应用场景", blurb: "应用场景" },
+    { key: "genre", name: "公告与进展", blurb: "公告与进展" },
   ],
   topics: [
-    { slug: "openai", name: "OpenAI / ChatGPT", group: "company", definition: "OpenAI news", brand: null, total: 60, recent: 10, indexable: true, latest: { id: "a1", title: "OpenAI update", at: FIXTURE_AT } },
-    { slug: "bytedance", name: "字节跳动 / 豆包", group: "company", definition: "ByteDance news", brand: null, total: 4, recent: 1, indexable: false, latest: { id: "a2", title: "Thin hub item", at: FIXTURE_AT } },
-    { slug: "rag", name: "RAG 检索增强", group: "field", definition: "RAG news", brand: null, total: 25, recent: 3, indexable: true, latest: { id: "a3", title: "RAG update", at: FIXTURE_AT } },
+    { slug: "nuctech", name: "同方威视", group: "company", definition: "同方威视动态", brand: null, total: 60, recent: 10, indexable: true, latest: { id: "a1", title: "同方威视更新", at: FIXTURE_AT } },
+    { slug: "haishen", name: "海深科技", group: "company", definition: "海深科技动态", brand: null, total: 4, recent: 1, indexable: false, latest: { id: "a2", title: "Thin hub item", at: FIXTURE_AT } },
+    { slug: "centralized", name: "集中判图", group: "field", definition: "集中判图动态", brand: null, total: 25, recent: 3, indexable: true, latest: { id: "a3", title: "集中判图更新", at: FIXTURE_AT } },
   ],
 };
 
@@ -102,7 +102,7 @@ const api = fakeApi((url, res) => {
   if (topicMatch) {
     const slug = topicMatch[1]!;
     const topic: TopicPage = {
-      topic: { slug, name: slug === "openai" ? "OpenAI / ChatGPT" : slug, group: "company", groupName: "公司与模型", definition: "Topic def", brand: null, total: 55, recent: 8, poolTotal: 70, indexable: true, latest: { title: "Update", at: FIXTURE_AT } },
+      topic: { slug, name: slug === "nuctech" ? "同方威视" : slug, group: "company", groupName: "友商名录", definition: "Topic def", brand: null, total: 55, recent: 8, poolTotal: 70, indexable: true, latest: { title: "Update", at: FIXTURE_AT } },
       modules: {},
       items: [],
       tagTopics: {},
@@ -115,13 +115,13 @@ const api = fakeApi((url, res) => {
   if (path === "/api/site/timeline") {
     const it1 = feedItem({
       id: "home-card-1",
-      title: locale === "en" ? "OpenAI releases reasoning model" : "OpenAI 发布新推理模型",
-      tags: ["模型发布", "Agent", "OpenAI"],
+      title: locale === "en" ? "NUCTECH receives patent grant" : "同方威视获发明授权",
+      tags: ["发明授权", "集中判图", "同方威视"],
     });
     const it2 = feedItem({
       id: "home-card-2",
       title: locale === "en" ? "Single source note" : "单信源报道",
-      tags: ["RAG"],
+      tags: ["轨道交通"],
     });
     return {
       filters: { channel: "all", category: null, tag: null },
@@ -151,7 +151,7 @@ test("/stories and /en/stories render indexable page 1 with CollectionPage+ItemL
   const $zh1 = cheerio.load(await zh1Res.text());
   assert.ok(!($zh1('meta[name="robots"]').attr("content") ?? "").includes("noindex"), "/stories page 1 must be indexable");
   assert.equal($zh1('a[href="/story/11111111-1111-4111-8111-111111111111"]').length, 1);
-  assert.equal($zh1('a[href="/topics/openai"]').length, 1);
+  assert.equal($zh1('a[href="/topics/nuctech"]').length, 1);
   assert.equal($zh1('a[href="/stories/page/2"]').length >= 1, true, "page 1 links to page 2");
   const zh1Ld = structured($zh1);
   const collection = zh1Ld.find((n) => n["@type"] === "CollectionPage") as Record<string, any> | undefined;
@@ -207,7 +207,7 @@ test("/stories and /en/stories render indexable page 1 with CollectionPage+ItemL
   }
 });
 
-test("expanded industry/topics.json covers all ENTITIES + RAG/search and /topics hides non-indexable thin hubs", async () => {
+test("expanded industry/topics.json covers all companies, field topics and announcement stages and /topics hides non-indexable thin hubs", async () => {
   const pack = JSON.parse(readFileSync(new URL("../industry/topics.json", import.meta.url), "utf8")) as {
     topics: Array<{ slug: string; entityId?: string; tags?: string[] }>;
   };
@@ -216,18 +216,20 @@ test("expanded industry/topics.json covers all ENTITIES + RAG/search and /topics
   for (const id of Object.keys(ENTITIES)) {
     assert.ok(entityIds.has(id), `entity ${id} must have a topic in industry/topics.json`);
   }
-  assert.ok(slugs.has("rag") && slugs.has("search"), "RAG and search tags must have field topics");
+  for (const slug of ["centralized", "rail", "applications", "grants", "awards"]) {
+    assert.ok(slugs.has(slug), `missing topic ${slug}`);
+  }
   for (const t of pack.topics) {
     assert.ok(TOPIC_EN[t.slug]?.name && TOPIC_EN[t.slug]?.definition, `TOPIC_EN must define ${t.slug}`);
   }
 
-  // /topics directory excludes non-indexable thin hub (bytedance has indexable: false) and empty genre group.
+  // /topics directory excludes non-indexable thin hub (haishen has indexable: false) and empty genre group.
   const res = await fetch(`${web.origin}/topics`);
   assert.equal(res.status, 200);
   const $ = cheerio.load(await res.text());
-  assert.equal($('a[href="/topics/openai"]').length, 1);
-  assert.equal($('a[href="/topics/rag"]').length, 1);
-  assert.equal($('a[href="/topics/bytedance"]').length, 0, "thin non-indexable topic must not appear on /topics");
+  assert.equal($('a[href="/topics/nuctech"]').length, 1);
+  assert.equal($('a[href="/topics/centralized"]').length, 1);
+  assert.equal($('a[href="/topics/haishen"]').length, 0, "thin non-indexable topic must not appear on /topics");
   assert.equal($("#topics-genre").length, 0, "empty topic group must not render");
 });
 
@@ -253,9 +255,9 @@ test("homepage renders Organization.sameAs without deprecated JSON-LD and keeps 
   assert.equal($('main a[href="/stories"]').length, 0);
 
   // Topic pages stay untouched without injected reset-tracker header pills.
-  const openaiRes = await fetch(`${web.origin}/topics/openai`);
-  const $openai = cheerio.load(await openaiRes.text());
-  assert.equal($openai('main a[href="/codex-reset"]').length, 0);
+  const nuctechRes = await fetch(`${web.origin}/topics/nuctech`);
+  const $nuctech = cheerio.load(await nuctechRes.text());
+  assert.equal($nuctech('main a[href="/codex-reset"]').length, 0);
 });
 
 test("deterministic mentions expand cleanly to field topics and registered feature hubs while respecting perText density", () => {
@@ -292,7 +294,7 @@ test("bilingual llms.txt and /en/llms.txt cover evergreen routes cleanly and sta
     hasDailies: true,
     hasWeekly: true,
     hasMonthly: true,
-    topics: [{ slug: "openai", name: "OpenAI / ChatGPT", definition: "GPT 与 ChatGPT 动态" }],
+    topics: [{ slug: "nuctech", name: "同方威视", definition: "同方威视动态" }],
     tools: MCP_TOOLS.map((t) => t.name),
     modules: { api: [], pace: [], pages: [], topics: [], access: [], guideClients: [], ways: [] },
   };
@@ -317,7 +319,7 @@ test("bilingual llms.txt and /en/llms.txt cover evergreen routes cleanly and sta
     assert.equal(isApiOwned("/en/llms.txt"), true, "/en/llms.txt must route to api process");
     const ossEn = llmsTxtEn({ ...baseOpts, registered: [] });
     assert.ok(ossEn.includes("/en/stories"));
-    assert.ok(ossEn.includes("/en/topics/openai"));
+    assert.ok(ossEn.includes("/en/topics/nuctech"));
     assert.ok(ossEn.includes("/en/feed.xml"));
     assert.ok(ossEn.includes("/api/v1/agent/latest?lang=en"));
     assert.ok(ossEn.includes("/sitemaps/en-news.xml"));

@@ -1,45 +1,9 @@
+【智能安检与安防行业用语】
 
-【AI 领域翻译规则 — 本平台 100% 是 AI/ML/LLM 行业内容，严格遵守】
-
-1. 歧义默认值：以下词在中文有非 AI 歧义，**一律按 AI 含义翻译**：
-   - LLM = 大语言模型（绝不译"法学硕士"/"Master of Laws"）
-   - Token / tokens = 模型 token（保留英文；绝不译"代币"/"令牌"）
-   - Transformer = Transformer 架构（保留英文；不译"变压器"）
-   - Diffusion = 扩散模型（AI 生成，不是物理扩散）
-   - Agent / Agentic = AI 智能体 / 智能体的（不译"代理人"/"中介"）
-   - Alignment = 对齐（AI 安全语境）
-   - Inference = 推理（模型生成）
-   - Reasoning = 推理（注意：与 inference 都译"推理"，必要时用"链式推理"区分 CoT；reasoning model 指 o1/o3/R1 这类思考型模型）
-   - Embedding = 嵌入向量（也可保留英文）
-   - Distillation = 知识蒸馏
-   - Hallucination = 模型幻觉
-   - Fine-tune / Fine-tuning = 微调
-   - Pretrain / Pretraining = 预训练
-   - Context window = 上下文窗口
-   - Prompt = 提示词
-   - Skill / Skills = 技能（Claude 等 Agent 框架的能力包，不译"特长"）
-
-2. 以下专有名词**一律保留英文原文**，不翻译不加中文括注：
-   - AI 公司：OpenAI / Anthropic / Google DeepMind / xAI / Meta AI / Mistral / DeepSeek / Cohere / HuggingFace（HF）/ Runway / ElevenLabs / Suno / Pika / Midjourney / Perplexity
-   - 模型族（举例 + 通用规则）：GPT / Claude / Gemini / Llama / Qwen / Grok / o 系列 / DeepSeek / Mistral / Mixtral / Phi / Sora / Veo / Imagen
-     **规则**：任何大模型族名、产品代号一律保留英文
-   - 模型版本号（举例 + 通用规则）：GPT-5 / Claude 4.7 / Claude Sonnet 4.6 / Llama 4 / Gemini 3 / o3 / o4 / DeepSeek-V4 / Qwen3.7
-     **规则**：版本号一字不改（包括字母数字后缀如 4o / 4.7 / 405B / V4 / R1），绝不"翻译性扩写"（不要把 "405B" 译成 "4050 亿"，不要把 "V4" 译成 "第 4 代"）
-   - 技术缩写（举例 + 通用规则）：LLM / RAG / RLHF / DPO / LoRA / QLoRA / PEFT / MoE / CoT / ReAct / KV cache / SOTA / AGI / MCP / ADK / NPU / GPU / TPU
-     **规则**：任何 2-5 字母的全大写缩写，默认按 AI/ML 含义保留英文
-   - 评测基准（举例 + 通用规则）：MMLU / GPQA / HumanEval / SWE-bench / SWE-bench Verified / AIME / HLE / ARC-AGI / ARC-AGI 2 / MT-Bench / Chatbot Arena / Aider Polyglot / LiveCodeBench
-     **规则**：以 -bench / -eval 结尾或全大写的评测名一律保留英文
-   - AI 工具/产品：Cursor / Copilot / Codex / Aider / Devin / Cline / Claude Code / Windsurf / Zed / v0 / Bolt / Lovable / Replit Agent
-   - Agent 框架：LangChain / LangGraph / LlamaIndex / CrewAI / AutoGen / Pydantic AI / Vercel AI SDK / DSPy
-   - 推理/部署：Ollama / vLLM / SGLang / TensorRT / Triton / CUDA / ROCm
-   - 通用技术：API / SDK / CLI / IDE / SaaS / CDN / SSO / OAuth / JWT / WebSocket / SSE / gRPC
-
-3. 中国厂商**优先用官方中文品牌名**（首次出现可双标"千问（Qwen3）"，后续选一种保持一致）：
-   - 千问（Qwen）/ 文心一言 / 智谱（GLM）/ 月之暗面（Kimi）/ 深度求索（DeepSeek）/ 阶跃星辰（Step）/ 零一万物（Yi）/ 百川 / 豆包（字节）/ 混元（腾讯）/ 可灵（Kling，快手）/ 即梦（Jimeng，字节）/ MiniMax（不译）/ 美团 LongCat / 昆仑万维 Skywork / 面壁 MiniCPM / 华为昇腾 / 寒武纪
-
-4. 代码 / 命令 / URL / 数字单位 **一字不改**保留：
-   - 反引号代码 `code` 不翻译
-   - 命令如 /code-review、pip install、npm run 不译（不要译"代码审查"）
-   - URL 原样
-   - 数字+单位：8k context / 175B params / 3.5x speedup / $3 per M tokens / 99.9%
-   - 金额、参数量、比例、区间必须保留原文的阿拉伯数字和单位；不要把 $10B-$100B 改写成“数百亿至数千亿美元”等中文数量词
+- 科大讯飞（苏州）科技有限公司与科大讯飞股份有限公司分别核验。仅列苏州公司时保留全称，不添加母公司的实体标签。双方共同列名时分别写明。
+- 只写本条材料能够支持的具体变化。安检、公共场所安防和工业质检含义不同。区分产品型号、厂商、供应商、代理机构和最终用户。标题可用无歧义简称，摘要优先列出公告所载主体，不能将子公司成果归给母公司，不能把合作单位、品牌或经销商改写成中标人或专利权人。只在材料足以对应时使用中文品牌名。
+- 中标或成交须有明确结果。采购意向、招标、候选公示、入围、签约、交付、验收是不同阶段。优先保留项目名、招标或项目编号、标段或包号、结果日期、采购人、供应商、采购内容和对应金额。区分设备购置、租赁、维保、系统集成，预算、限价、报价、单价与成交价分别表述。禁止将项目总额归入单个包，将联合体总额归入某成员，或将代理服务费当成中标额。
+- 发明专利保留名称、公开或授权公告号及其字母后缀、对应日期、全部已列申请人或专利权人。发明人不是申请人。申请日、公开日、授权公告日不可替换。中国发明申请公布（CN…A）与发明授权公告（CN…B）按文献记录分别写，国际申请公布（WO）单独标注，不推断其他法域授权或当前有效性。实用新型、外观设计、软件著作权不能写成发明专利。仅见企业自述时归因，不杜撰文献号、独占范围或商业化情况。
+- 标准保留完整编号、版本、性质、适用范围及发布日期、实施日期。区分征求意见、正式发布、正式实施。证书只说明对应型号与认证范围，不等于已采购。
+- 安检场景中 security screening 译作安检，contract award 结合文本译作中标或成交，shortlisted 译作入围，consortium 译作联合体，procurement agent 译作采购代理机构。保留产品代号、CT、SDK、API、币种、数量、单位、URL、编号和版本号的原始写法，不换算不合并。
+- 日期以本次进展为准。省略 2026 年前的背景叙述，保留必要的文献号、项目号或标准号。厂商的效果宣称须明确归因，不能描述成独立验证结论。只写公开业务信息，省略个人联系方式、现场敏感细节和规避检查的内容。

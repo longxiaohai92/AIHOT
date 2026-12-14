@@ -1,368 +1,568 @@
 {
-  "$comment": "示范信源：首次启动时导入（scripts/seed.ts），已存在的不会被覆盖。之后在后台“信源”里新建、修改和暂停。字段说明见 docs/customize.md。",
+  "$comment": "按北京时间从 2026-01-01 起。采购列表按标题筛选，企业动态按实际主体归属。专利检索接口须试抓后再启用，external 仅接收报送。详见 docs/inspection.md。",
   "sources": [
     {
-      "id": "rss-openai-news",
-      "name": "OpenAI News",
-      "kind": "rss",
+      "id": "ccgp-dfgg-zbgg",
+      "name": "中国政府采购网（地方中标）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://openai.com/news/rss.xml",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/zbgg/index.htm",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.htm']",
+        "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d(?:\\s+\\d\\d:\\d\\d)?)",
+        "allowUrlPrefixes": ["https://www.ccgp.gov.cn/cggg/dfgg/zbgg/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtSelector": "#pubTime",
+          "publishedAtRegex": "(20\\d\\d年\\d{1,2}月\\d{1,2}日\\s*\\d{1,2}:\\d{2})"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": "openai",
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
+      "interval_minutes": 20,
+      "tags": ["采购结果", "政府采购"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-google-deepmind",
-      "name": "Google DeepMind",
-      "kind": "rss",
+      "id": "ccgp-zygg-zbgg",
+      "name": "中国政府采购网（中央中标）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://deepmind.google/blog/rss.xml",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/zbgg/index.htm",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.htm']",
+        "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d(?:\\s+\\d\\d:\\d\\d)?)",
+        "allowUrlPrefixes": ["https://www.ccgp.gov.cn/cggg/zygg/zbgg/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtSelector": "#pubTime",
+          "publishedAtRegex": "(20\\d\\d年\\d{1,2}月\\d{1,2}日\\s*\\d{1,2}:\\d{2})"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": "google",
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
+      "interval_minutes": 20,
+      "tags": ["采购结果", "政府采购"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-google-research",
-      "name": "Google Research",
-      "kind": "rss",
+      "id": "ccgp-dfgg-cjgg",
+      "name": "中国政府采购网（地方成交）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://research.google/blog/rss/",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/cjgg/index.htm",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.htm']",
+        "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d(?:\\s+\\d\\d:\\d\\d)?)",
+        "allowUrlPrefixes": ["https://www.ccgp.gov.cn/cggg/dfgg/cjgg/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtSelector": "#pubTime",
+          "publishedAtRegex": "(20\\d\\d年\\d{1,2}月\\d{1,2}日\\s*\\d{1,2}:\\d{2})"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": "google",
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "研究"
-      ],
+      "interval_minutes": 20,
+      "tags": ["采购结果", "政府采购"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-hugging-face",
-      "name": "Hugging Face Blog",
-      "kind": "rss",
+      "id": "ccgp-zygg-cjgg",
+      "name": "中国政府采购网（中央成交）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://huggingface.co/blog/feed.xml",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/cjgg/index.htm",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='t20'][href$='.htm']",
+        "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d(?:\\s+\\d\\d:\\d\\d)?)",
+        "allowUrlPrefixes": ["https://www.ccgp.gov.cn/cggg/zygg/cjgg/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtSelector": "#pubTime",
+          "publishedAtRegex": "(20\\d\\d年\\d{1,2}月\\d{1,2}日\\s*\\d{1,2}:\\d{2})"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": "hugging-face",
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "开源"
-      ],
+      "interval_minutes": 20,
+      "tags": ["采购结果", "政府采购"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-microsoft-research",
-      "name": "Microsoft Research",
-      "kind": "rss",
+      "id": "ggzy-jyxxzbjggg",
+      "name": "北京市公共资源交易服务平台（政府采购结果）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://www.microsoft.com/en-us/research/feed/",
+        "url": "https://ggzyfw.beijing.gov.cn/jyxxzbjggg/",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='/20'][href$='.html']",
+        "publishedAtRegex": "(20\\d\\d-\\d\\d-\\d\\d)",
+        "allowUrlPrefixes": ["https://ggzyfw.beijing.gov.cn/jyxxzbjggg/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d)"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": "microsoft",
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "研究"
-      ],
+      "interval_minutes": 30,
+      "tags": ["采购结果", "公共资源"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-nvidia-blog",
-      "name": "NVIDIA Blog",
-      "kind": "rss",
+      "id": "ggzy-jyxxzbgg",
+      "name": "北京市公共资源交易服务平台（工程中标结果）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://blogs.nvidia.com/feed/",
+        "url": "https://ggzyfw.beijing.gov.cn/jyxxzbgg/",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='/20'][href$='.html']",
+        "publishedAtRegex": "(20\\d\\d-\\d\\d-\\d\\d)",
+        "allowUrlPrefixes": ["https://ggzyfw.beijing.gov.cn/jyxxzbgg/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d)"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": "nvidia",
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
+      "interval_minutes": 30,
+      "tags": ["采购结果", "公共资源"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-aws-ml",
-      "name": "AWS Machine Learning Blog",
-      "kind": "rss",
+      "id": "ggzy-xtgghbzbjg",
+      "name": "北京市公共资源交易服务平台（河北中标结果）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://aws.amazon.com/blogs/machine-learning/feed/",
+        "url": "https://ggzyfw.beijing.gov.cn/xtgghbzbjg/",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='/20'][href$='.html']",
+        "publishedAtRegex": "(20\\d\\d-\\d\\d-\\d\\d)",
+        "allowUrlPrefixes": ["https://ggzyfw.beijing.gov.cn/xtgghbzbjg/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d)"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": null,
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "教程"
-      ],
+      "interval_minutes": 30,
+      "tags": ["采购结果", "公共资源"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-github-ai",
-      "name": "GitHub Blog · AI & ML",
-      "kind": "rss",
+      "id": "airchina-results",
+      "name": "中国航空集团采购平台（结果公告）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://github.blog/ai-and-ml/feed/",
+        "url": "https://pur.airchina.com.cn/001/001004/moreinfo.html",
+        "itemSelector": "tr, li",
+        "linkSelector": "a[href*='20'][href$='.html']",
+        "publishedAtRegex": "(20\\d\\d-\\d\\d-\\d\\d)",
+        "allowUrlPrefixes": ["https://pur.airchina.com.cn/001/001004/20"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtRegex": "发布时间[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d(?:\\s+\\d\\d:\\d\\d:\\d\\d)?)"
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
       "tier": "T1",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-mistral",
-      "name": "Mistral AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://mistral.ai/news/rss",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-bair",
-      "name": "Berkeley AI Research",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://bair.berkeley.edu/blog/feed.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "研究"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-the-verge-ai",
-      "name": "The Verge · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
       "participation_mode": "editorial",
       "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
+      "tags": ["采购结果", "民航机场"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-techcrunch-ai",
-      "name": "TechCrunch · AI",
-      "kind": "rss",
+      "id": "hikrayin-news",
+      "name": "海康睿影（新闻与活动）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://techcrunch.com/category/artificial-intelligence/feed/",
+        "url": "https://www.hikrayin.com/news-events/",
+        "itemSelector": "li",
+        "linkSelector": "h3 a[href], a[href*='.html']",
+        "titleSelector": "h3",
+        "publishedAtRegex": "([A-Z][a-z]{2} \\d{1,2}, 20\\d\\d)",
+        "allowUrlPrefixes": ["https://www.hikrayin.com/news-events/"],
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": ["manufacturing salon", "industrial inspection", "food inspection", "electronics inspection"]
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
-      "tier": "T2",
-      "owner_entity_id": null,
+      "tier": "T1",
+      "owner_entity_id": "hikrayin",
       "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
+      "interval_minutes": 240,
+      "tags": ["企业动态", "产品认证"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-ars-technica-ai",
-      "name": "Ars Technica · AI",
-      "kind": "rss",
+      "id": "eastimage-news",
+      "name": "上海东影（公司新闻）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://arstechnica.com/ai/feed/",
+        "url": "https://www.eastimagesecurity.com/Company-News-ic262224.html",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='-id'][href$='.html']",
+        "publishedAtRegex": "(20\\d\\d-\\d\\d-\\d\\d)",
+        "allowUrlPrefixes": ["https://www.eastimagesecurity.com/"],
+        "detail": {
+          "maxFetches": 6,
+          "titleSelector": "h1",
+          "titleAuthoritative": true,
+          "publishedAtRegex": "Publish Time[^0-9]{0,80}(20\\d\\d-\\d\\d-\\d\\d)"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
-      "tier": "T2",
-      "owner_entity_id": null,
+      "tier": "T1",
+      "owner_entity_id": "eastimage",
       "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
+      "interval_minutes": 240,
+      "tags": ["企业动态", "交付"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-mit-tech-review-ai",
-      "name": "MIT Technology Review · AI",
-      "kind": "rss",
+      "id": "obethz-news",
+      "name": "欧必翼（公司新闻）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+        "url": "https://www.obethz.com/front/web/news.index",
+        "itemSelector": "li",
+        "linkSelector": "a[href*='news.newShow?id=']",
+        "allowUrlPrefixes": ["https://www.obethz.com/front/web/news.newShow?id="],
+        "detail": {
+          "maxFetches": 5,
+          "titleSelector": "h1, h2",
+          "titleAuthoritative": true,
+          "publishedAtRegex": "(?:时间|日期)[：:]\\s*(20\\d\\d-\\d\\d-\\d\\d)"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
-      "tier": "T2",
-      "owner_entity_id": null,
+      "tier": "T1",
+      "owner_entity_id": "obethz",
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "媒体"
-      ],
+      "interval_minutes": 240,
+      "tags": ["企业动态", "产品动态"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-the-decoder",
-      "name": "The Decoder",
-      "kind": "rss",
+      "id": "grg-news",
+      "name": "运通智能（公司新闻）",
+      "kind": "web_list",
       "config": {
-        "feedUrl": "https://the-decoder.com/feed/",
+        "url": "https://www.grgintech.com/company-news/",
+        "itemSelector": "article, li, div:has(> h3)",
+        "linkSelector": "h3 a[href]",
+        "publishedAtRegex": "(20\\d\\d-\\d\\d-\\d\\d)",
+        "allowUrlPrefixes": ["https://www.grgintech.com/company-news/"],
+        "ingestNoiseFilter": {
+          "requireAny": ["安检", "安防", "安全检查", "行李检查", "查验设备", "查验系统", "通关查验", "智慧口岸", "安全门", "人包关联", "集中判图", "安全检测设备", "人员通道", "旅检", "海关查验", "X射线检查", "X光机", "防爆检查", "视频监控系统", "智能视频监控"]
+        },
+        "detail": {
+          "maxFetches": 4,
+          "publishedAtRegex": "(20\\d\\d-\\d\\d-\\d\\d)"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
+          "initialBackfillLimit": 12
+        },
+        "publishedAtUtcOffset": "+08:00"
       },
-      "tier": "T2",
-      "owner_entity_id": null,
+      "tier": "T1",
+      "owner_entity_id": "grgintech",
       "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
+      "interval_minutes": 240,
+      "tags": ["企业动态", "轨道交通"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-simon-willison",
-      "name": "Simon Willison",
-      "kind": "rss",
+      "id": "patents-cn-1",
+      "name": "Google Patents（中国发明线索 1）",
+      "kind": "json_list",
       "config": {
-        "feedUrl": "https://simonwillison.net/atom/everything/",
+        "url": "https://patents.google.com/xhr/query?url=q%3D(%E5%AE%89%E6%A3%80%20OR%20%E5%AE%89%E9%98%B2%20OR%20%E5%AE%89%E5%85%A8%E6%A3%80%E6%9F%A5%20OR%20%E6%97%85%E6%A3%80%20OR%20%E8%A1%8C%E6%9D%8E%E6%A3%80%E6%9F%A5%20OR%20%E6%B5%B7%E5%85%B3%E6%9F%A5%E9%AA%8C)%26assignee%3D%E5%90%8C%E6%96%B9%E5%A8%81%E8%A7%86%E6%8A%80%E6%9C%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E6%9D%AD%E5%B7%9E%E7%9D%BF%E5%BD%B1%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E6%9D%AD%E5%B7%9E%E7%9D%BF%E5%BD%B1%E6%8E%A2%E6%B5%8B%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E6%B5%B7%E6%B7%B1%E6%99%BA%E8%83%BD%E7%A7%91%E6%8A%80%EF%BC%88%E4%B8%8A%E6%B5%B7%EF%BC%89%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26country%3DCN%26type%3DPATENT%26after%3Dpublication%3A20251231%26sort%3Dnew%26num%3D100",
+        "itemsPath": "results.cluster.0.result",
+        "titlePaths": ["patent.title"],
+        "summaryPaths": ["patent.snippet"],
+        "authorPaths": ["patent.assignee"],
+        "urlTemplate": "https://patents.google.com/{raw:id}",
+        "allowUrlPrefixes": ["https://patents.google.com/patent/CN"],
+        "publishedAtPath": "patent.publication_date",
+        "publishedAtUtcOffset": "+08:00",
+        "detail": {
+          "maxFetches": 6,
+          "publishedAtSelector": "meta[itemprop='publicationDate'], time[itemprop='publicationDate']"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
+          "initialBackfillLimit": 12
         }
       },
       "tier": "T2",
-      "owner_entity_id": null,
       "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "个人"
-      ],
+      "interval_minutes": 720,
+      "tags": ["发明公开", "发明授权", "检索线索"],
+      "enabled": false,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-import-ai",
-      "name": "Import AI",
-      "kind": "rss",
+      "id": "patents-cn-2",
+      "name": "Google Patents（中国发明线索 2）",
+      "kind": "json_list",
       "config": {
-        "feedUrl": "https://importai.substack.com/feed",
+        "url": "https://patents.google.com/xhr/query?url=q%3D(%E5%AE%89%E6%A3%80%20OR%20%E5%AE%89%E9%98%B2%20OR%20%E5%AE%89%E5%85%A8%E6%A3%80%E6%9F%A5%20OR%20%E6%97%85%E6%A3%80%20OR%20%E8%A1%8C%E6%9D%8E%E6%A3%80%E6%9F%A5%20OR%20%E6%B5%B7%E5%85%B3%E6%9F%A5%E9%AA%8C)%26assignee%3D%E5%8C%97%E4%BA%AC%E5%A3%B0%E8%BF%85%E7%94%B5%E5%AD%90%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E6%9D%AD%E5%B7%9E%E6%B5%B7%E5%BA%B7%E5%A8%81%E8%A7%86%E6%95%B0%E5%AD%97%E6%8A%80%E6%9C%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E6%B5%99%E6%B1%9F%E5%8D%8E%E8%A7%86%E6%99%BA%E6%A3%80%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E4%B8%8A%E6%B5%B7%E8%8B%B1%E8%BF%88%E5%90%89%E4%B8%9C%E5%BD%B1%E5%9B%BE%E5%83%8F%E8%AE%BE%E5%A4%87%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26country%3DCN%26type%3DPATENT%26after%3Dpublication%3A20251231%26sort%3Dnew%26num%3D100",
+        "itemsPath": "results.cluster.0.result",
+        "titlePaths": ["patent.title"],
+        "summaryPaths": ["patent.snippet"],
+        "authorPaths": ["patent.assignee"],
+        "urlTemplate": "https://patents.google.com/{raw:id}",
+        "allowUrlPrefixes": ["https://patents.google.com/patent/CN"],
+        "publishedAtPath": "patent.publication_date",
+        "publishedAtUtcOffset": "+08:00",
+        "detail": {
+          "maxFetches": 6,
+          "publishedAtSelector": "meta[itemprop='publicationDate'], time[itemprop='publicationDate']"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
+          "initialBackfillLimit": 12
         }
       },
       "tier": "T2",
-      "owner_entity_id": null,
       "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "个人",
-        "周刊"
-      ],
+      "interval_minutes": 720,
+      "tags": ["发明公开", "发明授权", "检索线索"],
+      "enabled": false,
       "site_fulltext": false,
       "syndicate_fulltext": false
     },
     {
-      "id": "rss-latent-space",
-      "name": "Latent Space",
-      "kind": "rss",
+      "id": "patents-cn-3",
+      "name": "Google Patents（中国发明线索 3）",
+      "kind": "json_list",
       "config": {
-        "feedUrl": "https://www.latent.space/feed",
+        "url": "https://patents.google.com/xhr/query?url=q%3D(%E5%AE%89%E6%A3%80%20OR%20%E5%AE%89%E9%98%B2%20OR%20%E5%AE%89%E5%85%A8%E6%A3%80%E6%9F%A5%20OR%20%E6%97%85%E6%A3%80%20OR%20%E8%A1%8C%E6%9D%8E%E6%A3%80%E6%9F%A5%20OR%20%E6%B5%B7%E5%85%B3%E6%9F%A5%E9%AA%8C)%26assignee%3D%E5%8C%97%E4%BA%AC%E7%9C%9F%E7%A9%BA%E7%94%B5%E5%AD%90%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E6%B7%B1%E5%9C%B3%E5%B8%82%E5%A4%A9%E5%92%8C%E6%97%B6%E4%BB%A3%E7%94%B5%E5%AD%90%E8%AE%BE%E5%A4%87%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E6%AC%A7%E5%BF%85%E7%BF%BC%E5%A4%AA%E8%B5%AB%E5%85%B9%E7%A7%91%E6%8A%80%EF%BC%88%E5%8C%97%E4%BA%AC%EF%BC%89%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E5%B9%BF%E5%B7%9E%E8%BF%90%E9%80%9A%E6%99%BA%E8%83%BD%E7%A7%91%E6%8A%80%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E5%B9%BF%E5%B7%9E%E5%B9%BF%E7%94%B5%E8%BF%90%E9%80%9A%E6%99%BA%E8%83%BD%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26country%3DCN%26type%3DPATENT%26after%3Dpublication%3A20251231%26sort%3Dnew%26num%3D100",
+        "itemsPath": "results.cluster.0.result",
+        "titlePaths": ["patent.title"],
+        "summaryPaths": ["patent.snippet"],
+        "authorPaths": ["patent.assignee"],
+        "urlTemplate": "https://patents.google.com/{raw:id}",
+        "allowUrlPrefixes": ["https://patents.google.com/patent/CN"],
+        "publishedAtPath": "patent.publication_date",
+        "publishedAtUtcOffset": "+08:00",
+        "detail": {
+          "maxFetches": 6,
+          "publishedAtSelector": "meta[itemprop='publicationDate'], time[itemprop='publicationDate']"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
         "_aihot": {
-          "initialBackfillLimit": 8
+          "initialBackfillLimit": 12
         }
       },
       "tier": "T2",
-      "owner_entity_id": null,
       "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "个人"
-      ],
+      "interval_minutes": 720,
+      "tags": ["发明公开", "发明授权", "检索线索"],
+      "enabled": false,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "patents-cn-4",
+      "name": "Google Patents（中国发明线索 4）",
+      "kind": "json_list",
+      "config": {
+        "url": "https://patents.google.com/xhr/query?url=q%3D(%E5%AE%89%E6%A3%80%20OR%20%E5%AE%89%E9%98%B2%20OR%20%E5%AE%89%E5%85%A8%E6%A3%80%E6%9F%A5%20OR%20%E6%97%85%E6%A3%80%20OR%20%E8%A1%8C%E6%9D%8E%E6%A3%80%E6%9F%A5%20OR%20%E6%B5%B7%E5%85%B3%E6%9F%A5%E9%AA%8C)%26assignee%3D%E5%8C%97%E4%BA%AC%E4%B8%AD%E7%9B%BE%E5%AE%89%E6%B0%91%E5%88%86%E6%9E%90%E6%8A%80%E6%9C%AF%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E5%8C%97%E4%BA%AC%E8%88%AA%E6%98%9F%E6%9C%BA%E5%99%A8%E5%88%B6%E9%80%A0%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E7%A7%91%E5%A4%A7%E8%AE%AF%E9%A3%9E%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26assignee%3D%E5%94%AF%E6%80%9D%E7%A7%91%E6%8A%80%EF%BC%88%E5%8C%97%E4%BA%AC%EF%BC%89%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%26country%3DCN%26type%3DPATENT%26after%3Dpublication%3A20251231%26sort%3Dnew%26num%3D100",
+        "itemsPath": "results.cluster.0.result",
+        "titlePaths": ["patent.title"],
+        "summaryPaths": ["patent.snippet"],
+        "authorPaths": ["patent.assignee"],
+        "urlTemplate": "https://patents.google.com/{raw:id}",
+        "allowUrlPrefixes": ["https://patents.google.com/patent/CN"],
+        "publishedAtPath": "patent.publication_date",
+        "publishedAtUtcOffset": "+08:00",
+        "detail": {
+          "maxFetches": 6,
+          "publishedAtSelector": "meta[itemprop='publicationDate'], time[itemprop='publicationDate']"
+        },
+        "publishedAfter": "2025-12-31T15:59:59.999Z",
+        "sortByPublishedAt": true,
+        "_aihot": {
+          "initialBackfillLimit": 12
+        }
+      },
+      "tier": "T2",
+      "participation_mode": "editorial",
+      "interval_minutes": 720,
+      "tags": ["发明公开", "发明授权", "检索线索"],
+      "enabled": false,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "cnipa-notices",
+      "name": "国家知识产权局（发明公告核验）",
+      "kind": "external",
+      "config": {
+        "allowUrlPrefixes": ["https://epub.cnipa.gov.cn/", "https://pss-system.cponline.cnipa.gov.cn/", "https://www.cnipa.gov.cn/"],
+        "publishedAtUtcOffset": "+08:00",
+        "publishedAfter": "2025-12-31T15:59:59.999Z"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": ["发明专利", "外部报送"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "procurement-notices",
+      "name": "采购结果（原文核验）",
+      "kind": "external",
+      "config": {
+        "allowUrlPrefixes": ["https://www.ccgp.gov.cn/cggg/", "https://ggzyfw.beijing.gov.cn/", "https://www.ggzy.gov.cn/", "https://www.syzbzx.com/jieguogongshi/", "https://cgci.china-tender.com.cn/", "https://pur.airchina.com.cn/001/"],
+        "publishedAtUtcOffset": "+08:00",
+        "publishedAfter": "2025-12-31T15:59:59.999Z"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": ["中标成交", "外部报送"],
+      "enabled": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "listed-disclosures",
+      "name": "上市公司公告（交易所与巨潮资讯）",
+      "kind": "external",
+      "config": {
+        "allowUrlPrefixes": ["https://static.cninfo.com.cn/", "https://disc.static.szse.cn/", "https://www.cninfo.com.cn/"],
+        "publishedAtUtcOffset": "+08:00",
+        "publishedAfter": "2025-12-31T15:59:59.999Z"
+      },
+      "tier": "T1",
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": ["企业动态", "外部报送"],
+      "enabled": true,
       "site_fulltext": false,
       "syndicate_fulltext": false
     }

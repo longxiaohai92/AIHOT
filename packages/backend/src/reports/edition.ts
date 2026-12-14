@@ -10,8 +10,7 @@
 // (dailyPicks).
 import { addDays } from "@aihot/contracts/time";
 import { SELECTION } from "@aihot/industry/selection";
-import { CATEGORIES, RELEASE } from "@aihot/industry/taxonomy";
-import { isRelease } from "../editorial/vocabulary.ts";
+import { CATEGORIES } from "@aihot/industry/taxonomy";
 import { survivingStory } from "../events/identity.ts";
 import { sql } from "../db.ts";
 import { currentSignals } from "../events/hot.ts";
@@ -84,8 +83,6 @@ export interface DailyEntry extends ReportEntry {
   followUp?: string;
   /** Carried for its official post and independent coverage, though none of its reports was selected. */
   fillIn?: true;
-  /** Event aligned into the pack's headline release kind from same-fact or sibling-official release evidence. */
-  release?: true;
 }
 
 /** An entry while its issue is edited: what ranking and the editors need besides what is stored. */
@@ -449,7 +446,7 @@ export async function dailyEdition(date: string, start: Date, end: Date): Promis
   const events = [...groupBy(facts, (f) => (f.rows[0]!.story_id === null ? `f:${f.key}` : `s:${f.rows[0]!.story_id}`)).values()];
   const storyIds = [...new Set(events.map((fs) => fs[0]!.rows[0]!.story_id).filter((id): id is number => id !== null))];
   const loose = events.filter((fs) => fs[0]!.rows[0]!.story_id === null).flatMap((fs) => fs.flatMap((f) => f.rows.map((r) => r.id)));
-  const [talk, named, releaseFactRows] = await Promise.all([
+  const [talk, named] = await Promise.all([
     storyIds.length
       ? sql<{ story_id: number; participants: number }[]>`
         SELECT cs.story_id, count(DISTINCT cs.participant_key)::int AS participants FROM ${currentSignals()} cs
@@ -462,15 +459,8 @@ export async function dailyEdition(date: string, start: Date, end: Date): Promis
         SELECT DISTINCT fa.article_id, f.story_id FROM fact_articles fa JOIN facts f ON f.id = fa.fact_id
         WHERE fa.article_id = ANY(${loose}::text[]) AND f.story_id IS NOT NULL`
       : [],
-    RELEASE && factIds.length
-      ? sql<{ fact_id: number }[]>`
-        SELECT DISTINCT p.fact_id FROM publications p
-        WHERE p.fact_id = ANY(${factIds}::bigint[]) AND ${listedCondition(end)} AND ${ownFactEvidenceCondition()}
-          AND NOT p.backfill AND p.timeline_at < ${end} AND p.category = ${RELEASE.category} AND ${RELEASE.tag} = ANY(p.tags)`
-      : [],
   ]);
   const participants = new Map(talk.map((t) => [t.story_id, t.participants]));
-  const releaseFacts = new Set(releaseFactRows.map((r) => r.fact_id));
 
   const entries = events.map((fs): EditionEntry => {
     const ordered = [...fs].sort((a, b) => b.sources.length - a.sources.length || a.at - b.at || a.key.localeCompare(b.key));
@@ -480,21 +470,11 @@ export async function dailyEdition(date: string, start: Date, end: Date): Promis
     const storyId = rep.story_id;
     const previous = storyId === null ? null : memory.stories.get(storyId) ?? null;
     const score = Math.max(rep.score ?? 0, ...fs.filter((f) => f.selected).flatMap((f) => f.rows.map((r) => r.score ?? 0)));
-    // When a product-launch post leads a headline release event whose same fact or sibling
-    // official fact explicitly announces the release, keep the event in the release section and count.
-    const officialReleasePriority = Math.min(
-      3,
-      ...fs.flatMap((f) => f.rows.filter((r) => isRelease(r.category, r.tags)).map((r) => representativePriority(r))),
-    );
-    const alignedRelease = RELEASE !== null && rep.category === "ai-products" && !previous && (
-      (rep.fact_id !== null && releaseFacts.has(rep.fact_id)) || officialReleasePriority < 3
-    );
-    const category = alignedRelease ? RELEASE!.category : rep.category;
-    const tags = alignedRelease && !rep.tags.includes(RELEASE!.tag) ? [RELEASE!.tag, ...rep.tags] : rep.tags;
-    const authority = alignedRelease ? Math.min(representativePriority(rep), officialReleasePriority) : representativePriority(rep);
+    // A related announcement cannot confer its status or authority on the lead report.
+    const { category, tags } = rep;
+    const authority = representativePriority(rep);
     const entry: DailyEntry = {
       ...reportEntry(rep),
-      ...(alignedRelease ? { release: true as const, ...(authority < 3 ? { official: true } : {}) } : {}),
       sources: sourceIds.size,
       ...(reps.length > 1 ? { related: reps.slice(1).map((r) => asRelated(reportEntry(r))) } : {}),
       ...(previous ? { followUp: previous.key } : {}),

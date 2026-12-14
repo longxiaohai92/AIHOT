@@ -109,15 +109,15 @@ test('SSR list and visited query variants return offline without another read',a
     await expect(page.getByRole('link',{name:'性能检查文章',exact:true})).toBeVisible({timeout:1500});
     await context.setOffline(false);
     await page.getByRole('button',{name:/^筛选/}).click();
-    await page.getByRole('link',{name:'模型',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'发明专利',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible();
     await page.getByRole('button',{name:/^筛选/}).click();
-    await page.getByRole('link',{name:'产品',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-products',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'产品动态',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 products',exact:true})).toBeVisible();
     await context.setOffline(true);
     await page.goBack();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible({timeout:1500});
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',origin+'/?category=ai-models');
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible({timeout:1500});
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',origin+'/?category=patents');
   }finally{await context.close();}
 });
 
@@ -207,17 +207,17 @@ test('a press on a selected link preserves visited data and the next revisit sta
   page.on('request',request=>{if(request.url().includes('.data'))requests.push(request.url());});
   try{
     await visit(page,origin+'/');
-    await page.getByRole('link',{name:'模型',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible();
-    await page.getByRole('link',{name:'模型',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
+    await page.getByRole('link',{name:'发明专利',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'发明专利',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
     await page.clock.runFor(150);
-    await page.getByRole('link',{name:'产品',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-products',exact:true})).toBeVisible();
-    await page.getByRole('link',{name:'产品',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
+    await page.getByRole('link',{name:'产品动态',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 products',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'产品动态',exact:true}).dispatchEvent('pointerdown',{button:0,pointerType:'mouse',isPrimary:true});
     await page.clock.runFor(150);
     const before=requests.length;
-    await page.getByRole('link',{name:'模型',exact:true}).click();
-    await expect(page.getByRole('link',{name:'分类 ai-models',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'发明专利',exact:true}).click();
+    await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible();
     assert.deepEqual(requests.slice(before),[],'neither prefetch nor navigation may evict and reload a still-valid visited page');
   }finally{await context.close();}
 });
@@ -382,5 +382,34 @@ test('deep reading returns to its anchor, including folded dates',async()=>{
     await expect(page.locator('[data-card-key]')).toHaveCount(120);
     await expect.poll(readingCard).toBe(before);
     await expect(page.getByRole('button',{name:'展开10月4日',exact:true})).toBeVisible();
+  }finally{await context.close();}
+});
+
+test('watch combines company and announcement stage and keeps the two external tools reachable',async()=>{
+  const context=await safari.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage();
+  try{
+    const entry=page.locator('main a[href="/watch"]');
+    await visit(page,origin+'/?category=patents&utm_source=newsletter');
+    await expect(entry).toHaveCount(0);
+    await visit(page,origin+'/?utm_source=newsletter&from=reader');
+    await entry.click();
+    await page.getByRole('link',{name:'同方威视',exact:true}).click();
+    await page.getByRole('link',{name:'发明授权',exact:true}).click();
+    await expect(page).toHaveURL(origin+'/watch?company=nuctech&stage=grants');
+    const articles=page.locator('main article');
+    await expect(articles.first()).toBeVisible();
+    for(const text of await articles.allTextContents()){
+      assert.match(text,/同方威视/);
+      assert.match(text,/发明授权/);
+      assert.doesNotMatch(text,/候选公示|发明公开|品牌提及/);
+    }
+    await page.getByRole('link',{name:'中标成交',exact:true}).click();
+    await expect(page).toHaveURL(origin+'/watch?company=nuctech&stage=awards');
+    await expect(articles.first()).toContainText('中标结果');
+    await expect(articles.filter({hasText:'候选公示'})).toHaveCount(0);
+    await visit(page,origin+'/more');
+    await expect(page.locator('main a[href="https://aihot.news/leaderboard"]')).toBeVisible();
+    await expect(page.locator('main a[href="https://aihot.news/codex-reset"]')).toBeVisible();
   }finally{await context.close();}
 });

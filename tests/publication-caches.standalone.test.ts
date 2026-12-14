@@ -166,16 +166,16 @@ test("the listener epoch counts transitions, including a disconnect and reconnec
 });
 
 test("topic matching follows the SQL membership cases and directory order", () => {
-  const topics = ["agent", "meta", "anthropic"].map(slug => findTopic(slug)!);
+  const topics = ["centralized", "eastimage", "nuctech"].map(slug => findTopic(slug)!);
   const cases: Array<[string, string | null, string[], string[]]> = [
-    ["", null, ["Agent"], ["agent"]],
-    ["Anthropic Agent", null, [], []],
-    ["", null, ["entity:anthropic"], ["anthropic"]],
-    ["Unrelated", null, ["entity:anthropic", "entity:openai"], []],
-    ["Unrelated", "ANTHROPIC launches a model", ["entity:anthropic", "entity:openai"], ["anthropic"]],
-    ["Metadata", null, ["entity:meta", "entity:openai"], []],
-    ["发布Meta的新模型", null, ["entity:meta", "entity:openai"], ["meta"]],
-    ["Future", null, ["Agent", "entity:anthropic"], ["anthropic", "agent"]],
+    ["", null, ["集中判图"], ["centralized"]],
+    ["同方威视 集中判图", null, [], []],
+    ["", null, ["entity:nuctech"], ["nuctech"]],
+    ["Unrelated", null, ["entity:nuctech", "entity:hikvision"], []],
+    ["Unrelated", "NUCTECH launches a scanner", ["entity:nuctech", "entity:hikvision"], ["nuctech"]],
+    ["Eastimagedata", null, ["entity:eastimage", "entity:hikvision"], []],
+    ["发布Eastimage的新设备", null, ["entity:eastimage", "entity:hikvision"], ["eastimage"]],
+    ["Future", null, ["集中判图", "entity:nuctech"], ["nuctech", "centralized"]],
   ];
   for (const [title, originalTitle, tags, expected] of cases) {
     assert.deepEqual(matchTopicSlugs({ title, originalTitle, tags }, topics), expected);

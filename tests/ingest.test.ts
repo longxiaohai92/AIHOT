@@ -40,3 +40,24 @@ test("an externally reported calendar day stays date-only through storage", asyn
   assert.equal(row!.publication_time, "2026-10-13");
   assert.equal(row!.published_at_claim.toISOString(), "2026-10-13T00:00:00.000Z");
 });
+
+test("an external bulletin feed applies its publication window and origin before URL deduplication", async () => {
+  const sourceId = `test-bulletins-${tag()}`;
+  const config = { publishedAfter: "2025-12-31T15:59:59.999Z", publishedAtUtcOffset: "+08:00", allowUrlPrefixes: ["https://example.org/notices/"] };
+  await sql`INSERT INTO sources (id, name, kind, config, tier, participation_mode, enabled)
+    VALUES (${sourceId}, 'Public notices', 'external', ${sql.json(config)}, 'T1', 'editorial', true)`;
+  const url = `https://example.org/notices/${sourceId}`;
+  const items = [
+    { title: "Wrong date", url, publishedAt: "2025-12-31T15:59:59Z" },
+    { title: "Missing", url: url + "-no-date" },
+    { title: "Wrong host", url: `https://example.org.invalid/notices/${sourceId}`, publishedAt: "2026-01-01" },
+    { title: "Wrong path", url: `https://example.org/notices-extra/${sourceId}`, publishedAt: "2026-01-01" },
+    { title: "Userinfo", url: `https://user@example.org/notices/${sourceId}`, publishedAt: "2026-01-01" },
+    { title: "Historic", url: url + "-historic", publishedAt: "2025-12-31" },
+    { title: "First bulletin", url, publishedAt: "2026-01-01" },
+  ];
+  assert.deepEqual(await ingestItems({ sourceId, items }), { ok: true, created: 1 });
+  const [row] = await sql`SELECT title, published_at_claim FROM articles WHERE source_id=${sourceId}`;
+  assert.equal(row!.title, "First bulletin");
+  assert.equal(row!.published_at_claim.toISOString(), "2025-12-31T16:00:00.000Z");
+});

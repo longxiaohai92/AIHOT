@@ -26,10 +26,10 @@ const provider = await stub(async (_hit, request) => {
     held.asked.open();
     await held.answer.promise;
   }
-  const content = step === "prefilter" ? { label: "PASS", reason: "AI model release" }
+  const content = step === "prefilter" ? { label: "PASS", reason: "Patent grant" }
     : step === "score" ? { attentionScore: SELECTING_SCORE }
-      : step === "structure" ? { category: "ai-models", tags: ["模型发布"], subjects: [], fact: { title: "新模型发布" } }
-        : { itemType: "model_release", authorRole: "principal", tags: ["模型发布"], editorialJudgment: "模型有明确的能力提升", titleZh: `新模型发布 ${T}`, summaryZh: "模型发布并提供了评测和价格。" };
+      : step === "structure" ? { category: "patents", tags: ["发明专利", "发明授权"], subjects: [], fact: { title: "新发明获授权" } }
+        : { itemType: "invention_patent", authorRole: "principal", tags: ["发明授权"], editorialJudgment: "可核对授权公告及权利人", titleZh: `新发明获授权 ${T}`, summaryZh: "发明授权公告列出了权利人。" };
   return { id: `stub-${calls.length}`, choices: [{ message: { content: JSON.stringify(content) } }], usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 } };
 });
 
@@ -91,8 +91,8 @@ async function kill(running: ReturnType<typeof worker>) {
 
 async function article(scenario: string) {
   const { articleId } = await upsertMaterial({
-    sourceId: SOURCE, url: `https://example.org/analyze-kill-${T}/${scenario}`, title: `AI model release ${T} ${scenario}`,
-    bodyText: `An AI lab released a new model with benchmarks and prices. ${T} ${scenario} ` + "The release explains model capabilities and evaluation results. ".repeat(10),
+    sourceId: SOURCE, url: `https://example.org/analyze-kill-${T}/${scenario}`, title: `Patent grant ${T} ${scenario}`,
+    bodyText: `A patent was granted for a new screening platform. ${T} ${scenario} ` + "The grant notice names the patent holder and the grant date. ".repeat(10),
     bodyStatus: "ok", language: "en", via: "fetch", publishedAt: new Date(Date.now() - 60_000),
   });
   return articleId;
