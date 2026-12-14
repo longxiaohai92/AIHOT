@@ -2,33 +2,49 @@
 
 ## 用 Docker（推荐）
 
-需要一台装了 Docker（带 Compose）的机器。云服务器建议至少 2 核、4 GB 内存，构建镜像时要用到。
+建议使用至少 2 核、4 GB 内存的机器构建镜像。运行 `docker context show` 确认当前主机，再用 `docker info` 与 `docker compose version` 检查 Docker 服务和 Compose。若只安装了独立版 Compose，将下文的 `docker compose` 换成 `docker-compose`。
+
+### 首次启动
+
+已在安检仓库中可跳过前两行。已有部署先读[更新](#更新)。Compose 默认项目名是 `aihot`，同一主机上已有同名实例时，先隔离项目名、镜像名和端口，避免复用其他实例的镜像或数据卷。
 
 ```bash
 git clone https://github.com/longxiaohai92/AIHOT.git myhot
 cd myhot
-node scripts/init-env.ts --llm-key <你的模型 API Key>
+node scripts/init-env.ts
 ```
 
-`init-env.ts` 会生成 `.env`，填好随机密钥。机器上没有 Node 的话，把 `.env.example` 复制成 `.env`，自己填 `SESSION_SECRET`、`IMG_PROXY_SIGN_SECRET`、`POSTGRES_PASSWORD`（各用 `openssl rand -hex 32` 生成）和 `LLM_API_KEY`。
+使用 Node.js 24.22.1 或更高的 24.x 版本运行初始化脚本。脚本会生成 `.env`，填好随机密钥，已有文件不会被覆盖。没有 Node.js 的主机可复制 `.env.example` 为 `.env`，限制文件权限为 `600`，分别用 `openssl rand -hex 32` 生成 `SESSION_SECRET`、`IMG_PROXY_SIGN_SECRET`、`POSTGRES_PASSWORD`。
 
-启动前检查 `.env` 的 `SITE_URL`：本机试用保留 `http://localhost:3000`；部署到服务器时改成读者实际访问的地址。例如通过服务器 IP 访问时（把示例 IP 换成自己的）：
-
-```dotenv
-SITE_URL=http://192.0.2.10:3000
-```
-
-RSS、分享链接、站点地图和 Agent Markdown 中的绝对链接都使用这个值，不会随浏览器访问的地址自动改变。使用域名和 HTTPS 时按下方「配域名和 HTTPS」设置。
-
-配置完成后启动：
+新模板的 `PORT=127.0.0.1:3000` 将网页端口绑定在宿主机回环地址。首次启动前检查当前 shell 是否另设了 `PORT`，shell 中的值会覆盖文件配置。已有部署若未设 `PORT`，Compose 仍会向所有网卡发布 3000 端口。`SITE_URL` 决定 RSS、分享链接、站点地图和 Agent Markdown 使用的绝对地址；更换端口或启用 HTTPS 后要同步调整。
 
 ```bash
+docker compose config --quiet
 docker compose up -d --build
+docker compose ps -a
 ```
 
-启动后打开 `http://服务器地址:3000`。新环境默认关闭采集与模型调用。先打开 `/watch` 检查友商名录和静态样本，再按[信源验收步骤](inspection.md#启动与验收)试抓，确认模型与预算后才打开采集与模型调用。
+`db` 运行 PostgreSQL 17，`setup` 迁移数据库并导入信源配置，成功后以状态码 0 退出。`api` 在容器内的 3000 端口提供网页、API、RSS 和 MCP，`worker` 负责采集、模型处理和定时任务。
 
-`docker compose` 会起四个容器：`db`（PostgreSQL 17）、`setup`（每次启动先跑数据库迁移和种子数据，然后退出）、`api`（单进程同时提供网页 SSR、API、RSS 与 MCP，监听 3000 端口）、`worker`（抓取、模型处理、定时任务）。
+### 验收
+
+等待 API 就绪后，在宿主机确认端口映射，再在运行镜像内检查配置、站点和接口。
+
+```bash
+curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/api/health
+docker compose exec -T api node scripts/check-inspection.ts
+docker compose exec -T api node scripts/smoke.ts --base http://127.0.0.1:3000
+```
+
+若修改了宿主机端口，只调整上面的 `curl` 地址。检查[首页](http://localhost:3000/)的七个分类，然后从[友商追踪](http://localhost:3000/watch)、[技术前沿](http://localhost:3000/research)和[标准追踪](http://localhost:3000/standards)各选一条核对原文。人工核对记录在空库也能浏览，不计入热度、日报或采购统计。标准题录与 `/all?category=standards` 的采集动态独立维护。
+
+首次启动无需模型密钥，采集、模型和推送均默认关闭。按[信源验收步骤](inspection.md#启动与验收)试抓前先核对来源许可。用 Docker 试抓时可在一次性容器中执行下例，运行中的 worker 开关不变。
+
+```bash
+docker compose run --rm --no-deps -e COLLECT_ENABLED=true setup node scripts/check-inspection.ts --live arxiv-screening
+```
+
+确认信源、模型和[请求预算](#花多少钱)后再填写 `.env` 的 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` 并开启所需开关。运行 `docker compose up -d` 让容器加载变更。公开访问前请确认站点域名、[使用规则和隐私说明](../site/pages/)并按下文配置 HTTPS。
 
 ### 在中国大陆的服务器上
 
@@ -44,7 +60,7 @@ docker compose up -d --build
 ```bash
 SITE_URL=https://example.com
 SITE_DOMAIN=example.com
-PORT=127.0.0.1:3000        # 3000 端口只给本机的 Caddy 用，不直接对外
+PORT=127.0.0.1:3000        # 宿主机仅限本机访问，Caddy 在 Compose 内部网络连接 api:3000
 ```
 
 再用带 HTTPS 的方式启动，Caddy 会自动申请和续期证书：
@@ -61,7 +77,7 @@ MCP 默认接受 `SITE_URL` 的主机以及 `localhost`、`127.0.0.1`、`[::1]`�
 
 ### 更新
 
-本行业版本的公开接口为 5.0.0，MCP 工具前缀为 `inspect`，公开分类为 `awards`、`patents`、`products`、`projects`、`standards`、`industry`。旧接口调用方和分类 RSS 订阅需更新。日报重点计数现在指发明授权条目。使用独立数据库和缓存目录可隔离旧行业内容。种子导入不覆盖现有信源，也不会清除文章、报告或历史设置。已有部署检查旧采集开关和信源状态后再启动。
+本行业版本的公开接口为 5.0.0，MCP 工具前缀为 `inspect`，公开分类为 `awards`、`patents`、`products`、`projects`、`research`、`standards`、`industry`。旧接口调用方和分类 RSS 订阅需更新。日报重点计数现在指发明授权条目。使用独立数据库和缓存目录可隔离旧行业内容。种子导入不覆盖现有信源，也不会清除文章、报告或历史设置。已有部署检查旧采集开关和信源状态后再启动。
 
 
 **2026 年 10 月 31 日的引擎同步**有三个数据库迁移（`0090`–`0092`），照下面的命令更新时 setup 会跑它们：信源多一列可选的类别 `selection_class`，反馈多了 `kind`（类型）和 `idea`（归入的建议）两列，都可以为空，旧数据不用改。没有必填的新环境变量。要注意的变化：
@@ -285,28 +301,23 @@ docker compose exec -T db pg_dump -U aihot aihot | gzip > myhot-$(date +%F).sql.
 docker compose logs -f --tail 100 api worker
 ```
 
-后台的“运行”页能看到每个定时任务最近的结果，“信源”页能看到每个信源的抓取状况。
+本版没有网页管理后台。运维脚本可通过 [`runsOverview()`](../packages/backend/src/admin/runs.ts) 查看任务运行结果，通过 [`listSources({})`](../packages/backend/src/admin/sources.ts) 查看信源最近抓取时间和失败次数。
 
 ### 管理员会话与配置变更
 
-会话绑定登录时的管理员密码。修改管理员密码或会话密钥后，应重启所有 API 进程，使它们加载相同的新配置；只编辑配置文件不代表正在运行的进程已生效，混用旧代码或旧配置的进程不能提供统一撤权。
-
-有效配置改变后，会话不再接受旧密码的授权；轮换或移除 `SESSION_SECRET` 也会使会话失效。
-
-鉴权时确认失效的会话会被删除，恢复旧配置也不会让它复活。系统不记录全局凭据变更历史：某次配置变化若从未被进程加载，或在恢复前从未被会话检查观察到，不能据此追溯撤销会话。
+旧版管理员会话已不用于站点登录。生产环境仍需配置 `SESSION_SECRET` 和 `IMG_PROXY_SIGN_SECRET`。轮换密钥后让 API 和 worker 同步加载配置，避免签名不一致。Docker 部署应运行 `docker compose up -d` 重新创建配置变更的容器，单纯重启进程不会刷新容器的环境变量。
 
 ## 花多少钱
 
-- **模型**：每条新资料先预筛一次；过了预筛的再评两次分、做一次结构化、写一次标题摘要，然后归组（有相近的报道时才调用），另外还有事件综述、周报月报的总述和精选的全文翻译。空正文、纯链接的 X 帖子不调用写作或翻译模型。日报按规则编排，不调用模型。我们用示范信源在本地试跑，第一次导入的 152 条资料一共用了大约 930 次模型调用。之后每天用多少，取决于你的信源每天更新多少条。后台“模型与评测”页能看到每一步的调用次数和输入输出 token 数。
-- **付费采集**（X、公众号、Jina）：按请求计费，默认不启用，填了 key 才会用。
-- 所有付费服务都有每分钟、每小时、每天的调用上限（后台“设置 → 付费请求上限”），超过就暂停，不会一夜之间刷爆账单。填 0 表示立即停用这个服务。
+新安装不需要开通付费服务。开启模型处理后，一条资料可能经过预筛、两次评分、结构化、摘要和归组等多次调用。向量、付费采集和模型请求分开计费，实际费用取决于服务商、输入输出量和重试次数。按行业信源的试运行结果估算成本。
 
-想省钱，按这个顺序来：
+启动付费任务前，用下方只读命令核对各服务每分钟、每小时和每天的请求次数上限。
 
-1. 先看后台“模型与评测”页，每一步的调用次数和输入输出 token 都在那里，找出大头再动手。
-2. 确认关了思考模式：思考过程按输出 token 计费，`.env.example` 里的 `LLM_EXTRA_JSON` 写了怎么关。
-3. 量大的步骤换便宜的模型：`.env` 里可以每一步单独选（`PREFILTER_MODEL`、`SCORE_MODEL`、`STRUCTURE_MODEL`……），也能在“模型与评测”页改。换评分模型之前，用 `scripts/eval-selection.ts` 在同一批样本上比一比，别省了钱却选不准。
-4. 少放进无关的资料：花费基本跟每天进来的条数成正比。综合新闻站尽量只订和你方向相关的栏目，在“信源”页调低更新频率，暂停量大却很少入选的信源。
+```bash
+docker compose exec -T db psql -U aihot -d aihot -c 'SELECT service, per_minute, per_hour, per_day FROM budgets ORDER BY service'
+```
+
+这些上限按滚动时间窗口计数，重试也计入。任一上限为 0 时暂停该服务，缺少对应记录则没有该项次数限制。还需在供应商侧设置金额上限。运维脚本可通过 [`updateBudget()`](../packages/backend/src/admin/settings.ts) 调整次数上限并留下操作记录，通过 [`modelsOverview()`](../packages/backend/src/admin/models.ts) 检查用量。切换评分模型前用 `scripts/eval-selection.ts` 在同一批样本上比较，评测也会产生模型调用。
 
 ## 不用 Docker
 
@@ -314,7 +325,7 @@ docker compose logs -f --tail 100 api worker
 
 ```bash
 npm ci
-node scripts/init-env.ts --llm-key <你的模型 API Key>
+node scripts/init-env.ts
 createdb myhot
 ```
 

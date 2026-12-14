@@ -7,6 +7,8 @@ import { SEO_TITLES, SITE, subjectAfter } from "@aihot/site";
 import { ENGLISH } from "@aihot/contracts/english";
 import { beijingTime } from "@aihot/contracts/time";
 import { cachedPage, loadOr404, pagePathname } from "../lib/api.server";
+import { loadParts } from "../site-modules";
+import { unpublishedFeed } from "../features/feed/reviewed.server";
 import { pageReuse } from "../lib/page-reuse";
 import { feedListPath, filterParams, hasFeedFilters, itemListLd, listPath, pageMeta, readFilters } from "../lib/seo";
 import { ActiveFilters, CategoryTabs, FeedBar, FilterButton, SearchField, TagClear } from "../features/feed/Filters";
@@ -21,6 +23,8 @@ import { addRecentSearch } from "../lib/local-state";
 import { formatCount } from "../lib/format";
 import { Link } from "../lib/link";
 import { apiIn, L, localeOf, localizePath, pagePath, translator, useLocale, useT } from "../lib/i18n";
+
+const ReviewedFeed = (await loadParts(m => m.reviewedFeed))[0]?.part;
 
 export const handle: Screen = { tab: "featured", name: L("全部", "All") };
 export { pageHeaders as headers } from "../lib/api.server";
@@ -46,7 +50,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Only searches display the site-wide update time. An unrelated publication must not
   // change a filtered list's validator. Searches, in turn, never show the daily count.
   const pageData = q ? { ...data, todayCount: null } : { ...data, freshness: null };
-  return cachedPage(60, { data: pageData }, upstream);
+  const reviewed = !!ReviewedFeed && await unpublishedFeed(data, locale, request.signal);
+  return cachedPage(60, { data: pageData, reviewed }, upstream);
 }
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
@@ -81,7 +86,7 @@ function pageHref(params: URLSearchParams, page: number) {
 }
 
 export default function AllPage() {
-  const { data } = useLoaderData<typeof loader>();
+  const { data, reviewed } = useLoaderData<typeof loader>();
   const [params] = useSearchParams();
   const navigation = useNavigation();
   const t = useT();
@@ -136,7 +141,7 @@ export default function AllPage() {
         <SearchField defaultValue={f.q ?? ""} keep={keep} />
       </div>
 
-      {f.q && (
+      {f.q && !reviewed && (
         <div className="mb-3 mt-1 flex flex-wrap items-center justify-between gap-2 lg:mt-0">
           <PillTabs
             size="xs"
@@ -159,7 +164,9 @@ export default function AllPage() {
       )}
 
       <div className={`transition-opacity ${busy ? "opacity-55 delay-150" : ""}`}>
-        {data.items.length === 0 ? (
+        {reviewed && ReviewedFeed ? (
+          <ReviewedFeed filters={f} selectedOnly={false} query={f.q} />
+        ) : data.items.length === 0 ? (
           <div className="mt-2 lg:card">
             <EmptyState
               title={t("没有找到相关内容", "Nothing found")}

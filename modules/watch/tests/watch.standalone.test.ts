@@ -3,6 +3,7 @@ import { CATEGORIES, IDENTITY_LEXICON } from "@aihot/industry/taxonomy";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRIEF_WEIGHTS, BRIEFS } from "@aihot/industry/briefs";
+import { reviewedReports } from "@aihot/industry/reviewed";
 import { RESEARCH } from "@aihot/industry/research";
 import { STANDARDS } from "@aihot/industry/standards";
 import { CHECKED_ON, FIELDS, matchesResearch, matchesStandard, PENDING_CODE, STANDARD_LEVELS, standardRows, XRAY_TOPICS } from "@aihot/industry/tracking";
@@ -51,6 +52,29 @@ test("reference scores follow the five dimensions and type weights in the indust
     assert.equal(score, ratings.reduce((sum, value, i) => sum + value * weights[i]!, 0), title);
     assert.ok(Number.isInteger(score) && score >= 0 && score <= 100, title);
   }
+});
+
+test("the reviewed feed separates picks and mentions, matches filters and links back to primary sources", () => {
+  const filters = { category: null, channel: "all", selectedOnly: false };
+  const all = reviewedReports(filters);
+  assert.equal(new Set(all.map(item => item.url)).size, all.length);
+  for (const source of [...BRIEFS, ...RESEARCH]) assert.ok(all.some(item => item.url === source.url));
+  assert.deepEqual(all.map(item => item.date), all.map(item => item.date).sort().reverse());
+  for (const row of all) {
+    assert.equal(new URL(row.url).protocol, "https:");
+    assert.ok(row.date >= "2026-01-01" && row.date <= CHECKED_ON);
+    assert.equal(row.score, row.ratings.reduce((sum, value, i) => sum + value * BRIEF_WEIGHTS[row.category][i]!, 0));
+  }
+  for (const { key } of CATEGORIES) {
+    const matches = reviewedReports({ ...filters, category: key, selectedOnly: true });
+    assert.ok(matches.length > 0, key);
+    assert.deepEqual(matches, all.filter(item => item.category === key && item.kind !== "品牌提及"));
+  }
+  assert.ok(reviewedReports({ ...filters, category: "standards" }).some(item => new URL(item.url).hostname === "xxgk.mot.gov.cn"));
+  assert.ok(reviewedReports({ ...filters, query: "XRayClip 铁路" }).some(item => item.category === "research"));
+  assert.ok(reviewedReports({ ...filters, query: "NUCTECH" }).some(item => item.company === "nuctech"));
+  assert.deepEqual(reviewedReports({ ...filters, channel: "firstParty" }), all.filter(item => ["企业披露", "部令公布"].includes(item.kind)));
+  assert.deepEqual(reviewedReports({ ...filters, channel: "x" }), []);
 });
 
 test("legal names and unambiguous aliases resolve to the intended entity, even for affiliated companies", () => {
