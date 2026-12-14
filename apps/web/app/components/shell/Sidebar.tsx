@@ -10,7 +10,7 @@ import { activeSidebarItem, rail, railIsActive, sidebar, type NavItem } from "./
 import { useScreen } from "./screens";
 import { MoreMenu } from "./MoreMenu";
 import { Filings } from "./Filings";
-import { IconGithub } from "../icons";
+import { IconChevronDown, IconGithub } from "../icons";
 import { Link } from "../../lib/link";
 import { pagePath, useLocale, useT } from "../../lib/i18n";
 
@@ -114,6 +114,13 @@ export function Sidebar({ changelogVersion }: { changelogVersion: string | null 
           {sidebar(locale).map((section) => {
             // Only the most specific entry of a section is lit, so a detail page does not light the list above it too.
             const lit = activeSidebarItem(section.items, pathname);
+            const links = (
+              <div className="flex flex-col gap-1">
+                {section.items.map((item) => (
+                  <SideLink key={item.to} item={item} dot={dot} active={item.to === lit?.to} />
+                ))}
+              </div>
+            );
             return (
               <div key={section.key}>
                 {section.title ? (
@@ -121,11 +128,15 @@ export function Sidebar({ changelogVersion }: { changelogVersion: string | null 
                 ) : (
                   <div className="mx-2.5 mb-2 mt-3.5 border-t border-line" />
                 )}
-                <div className="flex flex-col gap-1">
-                  {section.items.map((item) => (
-                    <SideLink key={item.to} item={item} dot={dot} active={item.to === lit?.to} />
-                  ))}
-                </div>
+                {section.key === "more" ? (
+                  <details className="disclosure group" open={lit !== null}>
+                    <summary className="flex min-h-11 items-center justify-between px-2.5 text-ui-label text-ink-3 hover:text-ink">
+                      {t("站点信息", "Site information")}
+                      <IconChevronDown size={15} className="turn group-open:rotate-180" />
+                    </summary>
+                    {links}
+                  </details>
+                ) : links}
               </div>
             );
           })}

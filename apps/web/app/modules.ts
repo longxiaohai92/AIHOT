@@ -116,6 +116,8 @@ export interface WebModule {
   signedInEmail?: () => string | null;
   /** Desktop sidebar: entries in a section between the engine's 内容 and its last one (关于, 更新日志…); modules sharing sectionKey (or section title) share it. */
   sidebar?: { sectionKey?: string; section: Text; items: NavItem[] };
+  /** A shortcut next to the home filters on screens without the full sidebar. */
+  homeLink?: NavItem;
   /** Phone tab bar: tabs before 我的. */
   tabs?: Tab[];
   /** The 我的 page: rows ahead of the engine's tools. */

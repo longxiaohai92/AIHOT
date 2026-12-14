@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { IDENTITY_LEXICON } from "@aihot/industry/taxonomy";
+import { CATEGORIES, IDENTITY_LEXICON } from "@aihot/industry/taxonomy";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRIEFS } from "@aihot/industry/briefs";
@@ -19,8 +19,31 @@ test("each reviewed brief has an indexed company, a publication date since 2026 
     assert.ok(COMPANIES.some(c => c.id === brief.company), brief.title);
     assert.equal(new Date(brief.date).toISOString().slice(0, 10), brief.date);
     assert.ok(brief.date >= "2026-01-01", brief.title);
+    assert.ok(brief.source.trim(), brief.title);
+    assert.ok(CATEGORIES.some(c => c.key === brief.category), brief.title);
+    if (brief.kind === "候选公示" || brief.kind === "品牌提及") {
+      assert.equal(brief.category, "industry", brief.title);
+    }
     assert.equal(new URL(brief.url).protocol, "https:", brief.title);
     assert.ok(brief.fact.trim() && brief.action.trim() && brief.fact !== brief.action, brief.title);
+  }
+});
+
+test("reference scores follow the five dimensions and type weights in the industry prompt", () => {
+  const prompt = readFileSync(new URL("../../../industry/prompts/selection-score.md", import.meta.url), "utf8");
+  const itemTypes = {
+    awards: "procurement_result", patents: "invention_patent", products: "product_launch",
+    projects: "project_delivery", standards: "policy_standard", industry: "industry_event",
+  };
+  for (const { title, category, ratings, score } of BRIEFS) {
+    const row = prompt.split("\n").find(line => line.startsWith(`| ${itemTypes[category]} |`));
+    assert.ok(row, category);
+    const weights = row.split("|").slice(2, -1).map(Number);
+    assert.equal(weights.length, 5, category);
+    assert.equal(ratings.length, 5, title);
+    assert.ok(ratings.every(value => Number.isInteger(value) && value >= 0 && value <= 10), title);
+    assert.equal(score, ratings.reduce((sum, value, i) => sum + value * weights[i]!, 0), title);
+    assert.ok(Number.isInteger(score) && score >= 0 && score <= 100, title);
   }
 });
 

@@ -109,10 +109,10 @@ test('SSR list and visited query variants return offline without another read',a
     await expect(page.getByRole('link',{name:'性能检查文章',exact:true})).toBeVisible({timeout:1500});
     await context.setOffline(false);
     await page.getByRole('button',{name:/^筛选/}).click();
-    await page.getByRole('link',{name:'发明专利',exact:true}).click();
+    await page.getByRole('dialog').getByRole('link',{name:'发明专利',exact:true}).click();
     await expect(page.getByRole('link',{name:'分类 patents',exact:true})).toBeVisible();
     await page.getByRole('button',{name:/^筛选/}).click();
-    await page.getByRole('link',{name:'产品动态',exact:true}).click();
+    await page.getByRole('dialog').getByRole('link',{name:'产品动态',exact:true}).click();
     await expect(page.getByRole('link',{name:'分类 products',exact:true})).toBeVisible();
     await context.setOffline(true);
     await page.goBack();
@@ -391,6 +391,12 @@ test('desktop sidebar exposes company watch and the original model tools',async(
   try{
     await visit(page,origin+'/');
     const nav=page.getByRole('navigation',{name:'主导航'});
+    const article=page.locator('main article').first();
+    await expect(article.getByText('发明专利',{exact:true})).toBeVisible();
+    await expect(article.getByLabel('AI 评分 80 分')).toBeVisible();
+    await expect(nav.getByRole('link',{name:'Agent 接入'})).toBeHidden();
+    await nav.getByText('站点信息',{exact:true}).click();
+    await expect(nav.getByRole('link',{name:'Agent 接入'})).toBeVisible();
     await expect(nav.getByRole('link',{name:'模型榜',exact:true})).toHaveAttribute('href','https://aihot.news/leaderboard');
     await expect(nav.getByRole('link',{name:'重置监控',exact:true})).toHaveAttribute('href','https://aihot.news/codex-reset');
     await nav.getByRole('link',{name:'友商追踪',exact:true}).click();
@@ -406,6 +412,7 @@ test('watch combines company and announcement stage and keeps the two external t
     const entry=page.locator('main a[href="/watch"]');
     await visit(page,origin+'/?category=patents&utm_source=newsletter');
     await expect(entry).toHaveCount(0);
+    await expect(page.getByRole('link',{name:'发明专利',exact:true})).toHaveAttribute('aria-current','page');
     await visit(page,origin+'/?utm_source=newsletter&from=reader');
     const tabs=page.getByRole('navigation',{name:'底部导航'});
     await expect(tabs.getByRole('link',{name:'模型榜',exact:true})).toHaveAttribute('href','https://aihot.news/leaderboard');
@@ -415,6 +422,8 @@ test('watch combines company and announcement stage and keeps the two external t
     await expect(page).toHaveURL(origin+'/watch?company=nuctech&stage=grants');
     const articles=page.locator('main article');
     await expect(articles.first()).toBeVisible();
+    await expect(articles.first()).toContainText('发明专利');
+    await expect(articles.first().getByLabel(/^参考评分 [0-9]+ 分$/)).toBeVisible();
     for(const text of await articles.allTextContents()){
       assert.match(text,/同方威视/);
       assert.match(text,/发明授权/);

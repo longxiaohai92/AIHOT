@@ -62,6 +62,9 @@ export const FeedItem = memo(function FeedItem({ item, group, developments, filt
     <article className="relative min-w-0 lg:card lg:card-hover lg:px-[18px] lg:pb-[14px] lg:pt-[15px]" data-item-id={item.id}>
       <header className="flex min-h-[22px] items-center gap-1.5 text-ui-caption-lg leading-[18px] text-ink-4 lg:min-h-[18px] lg:gap-2">
         <SourceLine item={item} className="text-ink-4" />
+        {item.category && (
+          <span className={`shrink-0 text-accent ${showTags ? "lg:hidden" : ""}`}>{categoryLabel(item.category, locale)}</span>
+        )}
         {at && (
           <time dateTime={at} className="mono shrink-0 text-ui-caption lg:hidden">
             · {beijingTime(at)}
