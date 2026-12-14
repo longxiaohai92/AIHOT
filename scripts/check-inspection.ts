@@ -19,14 +19,15 @@ export function compareGbTable(rows: string[][], baseline: readonly Entry[]) {
   const header = rows.find(row => row.includes("标准号"));
   const headings = ["标准号", "语种", "标准名称", "状态", "发布日期", "实施日期"];
   assert.ok(header && headings.every(key => header.includes(key)), "标准目录缺少必要列，需核对原页");
+  const columns: number[] = headings.map(key => header.indexOf(key));
   const byCode = new Map(baseline.map(b => [normalized(b.code), b]));
   const changes: Array<{ current: Entry; previous?: Entry }> = [];
   let checked = 0;
   for (const row of rows) {
-    const [code, language, name, state, issued, effective] = headings.map(key => row[header.indexOf(key)] ?? "");
+    const [code, language, name, state, issued, effective]: string[] = columns.map((column): string => row[column] ?? "");
     if (language && !/^(?:中文|CN|ZH)$/i.test(language)) continue;
     if (!/^GB(?:\/T)?15208(?:\.\d+)?-\d{4}$/.test(normalized(code))) continue;
-    const status = state === "废止" ? "已废止" : state;
+    const status: string = state === "废止" ? "已废止" : state;
     assert.ok(status === "现行" || status === "即将实施" || status === "已废止", code + " 状态需核对");
     assert.ok(name && validDate(issued) && validDate(effective), code + " 名称或日期异常");
     const current: Entry = { code, name, issued, effective, status };
