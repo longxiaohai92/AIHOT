@@ -231,7 +231,7 @@ test("home search redirects preserve the original query while ordinary public pa
   assert.equal(redirect.headers.location, "/all" + query);
 });
 
-test("cold documents and cached 200/304 bot reads invoke requestAnswered directly in-process", { skip: !MODULES.length && "no module reports document reads" }, async (t) => {
+test("cold documents and cached 200/304 bot reads invoke requestAnswered directly in-process", async (t) => {
   const recorded: Array<[string | undefined, string, number]> = [];
   installModules([{
     name: "capture-bot-reads",

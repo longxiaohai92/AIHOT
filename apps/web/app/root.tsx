@@ -33,10 +33,10 @@ export const links: Route.LinksFunction = () => [
 
 /** The release rendering this document: once a newer one is deployed, a render error reloads the page (entry.client). */
 export function loader({ request, context }: Route.LoaderArgs) {
-  for (const m of webModules()) {
-    const headers = m.root?.documentHeaders?.(request);
-    if (headers) context.set(documentRead, { ...context.get(documentRead), ...headers });
-  }
+  // A matched page still counts when no module contributes request headers.
+  const headers: Record<string, string> = {};
+  for (const m of webModules()) Object.assign(headers, m.root?.documentHeaders?.(request));
+  context.set(documentRead, headers);
   return { changelogVersion: latestVersion, release: process.env.AIHOT_RELEASE ?? null };
 }
 
